@@ -41,12 +41,20 @@ Détail complet : `SPEC-ORCHESTRATION.md` §1.
 apps/
   api/   Fastify. src/modules/<domaine>/ = { routes, service, repository, schema }.ts
          src/plugins/ (auth, config, errorHandler, rbac) · src/rbac/matrix.ts (RBAC deny-by-default)
-         Modules : auth · recipes · batches · equipment · referentials · health
+         17 modules — `ls apps/api/src/modules/` fait foi, la liste ci-dessous oriente :
+           socle      auth · health · settings (options/identité) · audit (journal append-only)
+           brassin    recipes · batches (+ Jour J, cycle) · equipment · referentials
+           stock      stock
+           membres    members
+           caisse     transactions · mapping · reconciliation · alerts · webhooks · exports (CSV)
+           affichage  display
   web/   React/Vite. src/features/<domaine>/ (logique + composants) · src/routes/ (pages)
          src/lib/ (api.ts, queryClient, utils) · src/stores/ (Zustand) · src/hooks/ · src/ui/ (shadcn)
 packages/
-  core/  Métier PUR (ADR-03). Modules : units.ts · formulas/ · engines/ · schemas/ (Zod)
-         stateMachine/ (Jour J) · reference/ · beerxml/ · interchange/ · equipment/ · water/
+  core/  Métier PUR (ADR-03). `ls packages/core/src/` fait foi : units.ts · formulas/ · engines/
+         schemas/ (Zod) · stateMachine/ (Jour J) · batchCycle/ (jalons, calendrier) · stock/
+         members/ · hub/ (caisse) · calculators/ · reference/ · equipment/ · water/
+         beerxml/ · interchange/
   db/    Prisma. prisma/schema.prisma · prisma/migrations/ · seed/ · scripts db:*
 docs/    Specs, ADR (adr/), issues/M*/, patterns/, ce fichier
 ```
@@ -60,13 +68,17 @@ docs/    Specs, ADR (adr/), issues/M*/, patterns/, ce fichier
 ```bash
 cp .env.example .env          # puis renseigner (voir commentaires du fichier)
 pnpm install                  # postinstall : prisma generate
-docker compose -f docker-compose.dev.yml up -d   # Postgres local (port 5432)
+docker compose -f docker-compose.dev.yml up -d   # Postgres local
 pnpm --filter @brasso/db db:migrate               # applique les migrations
 pnpm --filter @brasso/db db:seed                  # données de démo + admin (M1-02)
 ```
 
 `.env` est **gitignoré** ; les secrets ne vivent qu'en variables d'env. L'API et
 le seed lisent la racine via `--env-file=../../.env`.
+
+**Port Postgres** : `docker-compose.dev.yml` publie `${POSTGRES_PORT:-5432}` — 5432
+n'est qu'un **défaut**. Le poste de dev actuel tourne sur **5433** ; c'est le port de
+`DATABASE_URL` dans `.env` qui tranche, pas ce document.
 
 ## Commandes du quotidien
 
