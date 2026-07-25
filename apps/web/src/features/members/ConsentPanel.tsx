@@ -31,7 +31,7 @@ export function ConsentPanel({ memberId }: { memberId: string }) {
   }
   if (consents.isError || !consents.data) {
     return (
-      <p role="alert" className="py-4 text-sm text-destructive-foreground">
+      <p role="alert" className="py-4 text-sm text-destructive">
         Impossible de charger les consentements.
       </p>
     );
@@ -93,7 +93,7 @@ export function ConsentPanel({ memberId }: { memberId: string }) {
       ) : null}
 
       {setConsent.isError ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           Enregistrement du consentement impossible. Réessayez.
         </p>
       ) : null}

@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import type { RecipeDetail, RecipeUpdateInput } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 
 import { EditorHeader } from "../EditorHeader";
 import { useSaveRecipeDraft } from "../hooks";
@@ -190,37 +191,27 @@ export function AltEditor({ recipe }: AltEditorProps) {
             />
 
             {!readOnly && !result.publication.publishable ? (
-              <div
-                role="status"
-                className="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning"
-              >
-                <p className="font-medium">Publication impossible en l'état :</p>
+              <Callout tone="warning" role="status" title="Publication impossible en l'état :">
                 <ul className="mt-1 list-inside list-disc">
                   {result.publication.errors.map((error) => (
                     <li key={error}>{error}</li>
                   ))}
                 </ul>
-                <p className="mt-1 text-xs text-warning/80">
+                <p className="mt-1 text-xs">
                   Complète ces points, puis publie depuis la page de la recette (contrôle appliqué
                   au serveur).
                 </p>
-              </div>
+              </Callout>
             ) : null}
 
             {localError ? (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-              >
+              <Callout tone="destructive" role="alert">
                 {localError}
-              </p>
+              </Callout>
             ) : save.isError ? (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-              >
+              <Callout tone="destructive" role="alert">
                 Enregistrement impossible. Vérifie les champs puis réessaie.
-              </p>
+              </Callout>
             ) : null}
 
             {!readOnly ? (

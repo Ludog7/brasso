@@ -77,7 +77,7 @@ export function EquipmentListPage() {
             </div>
           ) : profiles.isError ? (
             <div className="flex flex-col items-start gap-3 py-12">
-              <p role="alert" className="text-destructive-foreground">
+              <p role="alert" className="text-destructive">
                 Impossible de charger les profils d'équipement.
               </p>
               <Button variant="outline" onClick={() => void profiles.refetch()}>

@@ -6,6 +6,7 @@ import { useLogin } from "@/hooks/useAuth";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
@@ -71,12 +72,9 @@ export function LoginPage() {
             </div>
 
             {errorMessage ? (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-              >
+              <Callout tone="destructive" role="alert">
                 {errorMessage}
-              </p>
+              </Callout>
             ) : null}
 
             <Button type="submit" size="lg" disabled={login.isPending} className="mt-1 w-full">

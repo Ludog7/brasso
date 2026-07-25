@@ -88,7 +88,7 @@ export function CashPage() {
             </div>
           ) : mappings.isError ? (
             <div className="flex flex-col items-start gap-3 py-10">
-              <p role="alert" className="text-destructive-foreground">
+              <p role="alert" className="text-destructive">
                 Impossible de charger les mappings.
               </p>
               <Button variant="outline" onClick={() => void mappings.refetch()}>
@@ -158,7 +158,7 @@ export function CashPage() {
             </div>
           ) : transactions.isError ? (
             <div className="flex flex-col items-start gap-3 py-10">
-              <p role="alert" className="text-destructive-foreground">
+              <p role="alert" className="text-destructive">
                 Impossible de charger les transactions.
               </p>
               <Button variant="outline" onClick={() => void transactions.refetch()}>

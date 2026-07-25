@@ -42,7 +42,7 @@ export function FermentationCharts({ batchId }: { batchId: string }) {
             <span>Chargement des courbes…</span>
           </div>
         ) : measures.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Impossible de charger les courbes de suivi.
           </p>
         ) : total === 0 ? (

@@ -7,6 +7,7 @@ import { computePlanPreview, plannedReservations } from "@/features/batches/plan
 import { useEquipmentProfiles } from "@/features/equipment/hooks";
 import { useRecipe } from "@/features/recipes/hooks";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Label } from "@/ui/label";
 import { Select } from "@/ui/select";
@@ -51,7 +52,7 @@ export function PlanBatchPage() {
   if (recipe.isError || !recipe.data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-        <p role="alert" className="text-destructive-foreground">
+        <p role="alert" className="text-destructive">
           Recette introuvable ou injoignable.
         </p>
         <Button variant="outline" onClick={() => navigate("/recipes")}>
@@ -99,7 +100,7 @@ export function PlanBatchPage() {
         {data.status !== "PUBLISHED" ? (
           <Card>
             <CardContent className="flex flex-col items-start gap-3 py-8">
-              <p role="alert" className="text-destructive-foreground">
+              <p role="alert" className="text-destructive">
                 Seule une recette <strong>publiée</strong> peut être planifiée en batch.
               </p>
               <Button asChild variant="outline">
@@ -230,12 +231,9 @@ export function PlanBatchPage() {
             </Card>
 
             {plan.isError ? (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-              >
+              <Callout tone="destructive" role="alert">
                 Planification impossible. Vérifie ta connexion puis réessaie.
-              </p>
+              </Callout>
             ) : null}
 
             <div className="flex items-center gap-3">

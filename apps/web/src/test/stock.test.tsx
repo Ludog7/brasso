@@ -194,6 +194,59 @@ describe("écran stock — liste & alertes (M5-07)", () => {
   });
 });
 
+describe("écran stock — chargement / erreur (M10-07, plan de test point G)", () => {
+  it("affiche l'état de chargement via role=status avec son libellé, puis les articles une fois résolus", async () => {
+    let resolveItems: (value: Response) => void = () => {};
+    const pending = new Promise<Response>((resolve) => {
+      resolveItems = resolve;
+    });
+    const impl = vi.fn((input: RequestInfo | URL): Promise<Response> => {
+      const url = typeof input === "string" ? input : input.toString();
+      const path = url.split("?")[0] ?? url;
+      if (path.endsWith("/auth/me")) return Promise.resolve(json(200, { user: USER() }));
+      if (path.endsWith("/api/stock/items")) return pending;
+      if (path.endsWith("/api/stock/alerts")) return Promise.resolve(json(200, { items: [] }));
+      return Promise.resolve(json(404, { error: { code: "NOT_FOUND", message: "introuvable" } }));
+    });
+    vi.stubGlobal("fetch", impl);
+
+    renderApp();
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Chargement du stock…");
+
+    resolveItems(json(200, { items: [] }));
+
+    expect(await screen.findByText(/aucun article pour ce filtre/i)).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("erreur de chargement → role=alert avec le message attendu ; « Réessayer » relance la requête", async () => {
+    const user = userEvent.setup();
+    let itemsCalls = 0;
+    const impl = vi.fn((input: RequestInfo | URL): Promise<Response> => {
+      const url = typeof input === "string" ? input : input.toString();
+      const path = url.split("?")[0] ?? url;
+      if (path.endsWith("/auth/me")) return Promise.resolve(json(200, { user: USER() }));
+      if (path.endsWith("/api/stock/items")) {
+        itemsCalls += 1;
+        return Promise.resolve(json(500, { error: { code: "INTERNAL", message: "boom" } }));
+      }
+      if (path.endsWith("/api/stock/alerts")) return Promise.resolve(json(200, { items: [] }));
+      return Promise.resolve(json(404, { error: { code: "NOT_FOUND", message: "introuvable" } }));
+    });
+    vi.stubGlobal("fetch", impl);
+
+    renderApp();
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Impossible de charger le stock.");
+
+    const before = itemsCalls;
+    await user.click(screen.getByRole("button", { name: /réessayer/i }));
+    await waitFor(() => expect(itemsCalls).toBeGreaterThan(before));
+  });
+});
+
 describe("écran stock — écriture (M5-07)", () => {
   it("crée un article : coût en € converti en centimes", async () => {
     installFetch();

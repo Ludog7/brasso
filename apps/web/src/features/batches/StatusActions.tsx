@@ -51,7 +51,7 @@ export function StatusActions({ batch }: { batch: BatchDetail }) {
         ))}
       </div>
       {change.isError ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           Transition impossible. Réessaie dans un instant.
         </p>
       ) : null}

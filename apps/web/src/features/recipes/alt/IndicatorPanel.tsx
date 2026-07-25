@@ -1,5 +1,6 @@
 import type { AltResult, PhStatus, StorageMode } from "@brasso/core";
 
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Select } from "@/ui/select";
@@ -140,16 +141,14 @@ export function IndicatorPanel({
               Renseigne un pH cible pour afficher l'indicateur.
             </p>
           ) : (
-            <div
-              className={`rounded-md border px-3 py-2 text-sm ${
-                ph.status === "low_acid"
-                  ? "border-warning/40 bg-warning/10 text-warning"
-                  : "border-border bg-muted/40 text-muted-foreground"
-              }`}
+            <Callout
+              tone={ph.status === "low_acid" ? "warning" : "neutral"}
+              density="compact"
+              indicator
             >
               <span className="font-mono text-base font-semibold text-foreground">pH {ph.ph}</span>{" "}
               — <span data-testid="alt-ph-status">{PH_STATUS[ph.status]}</span>
-            </div>
+            </Callout>
           )}
         </section>
 
@@ -171,14 +170,16 @@ export function IndicatorPanel({
             </p>
           )}
           {carbonationRisk.atRisk ? (
-            <p
+            <Callout
+              tone="destructive"
+              density="compact"
               role="alert"
+              indicator
               data-testid="alt-carbonation-risk"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive-foreground"
             >
               Risque de surpression en bouteille : sucre résiduel fermentescible, sans
               stabilisation, conservé à température ambiante.
-            </p>
+            </Callout>
           ) : (
             <p className="text-xs text-muted-foreground">
               Pas de risque de surpression identifié dans ces hypothèses.

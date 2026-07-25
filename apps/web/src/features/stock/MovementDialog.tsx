@@ -129,12 +129,12 @@ export function MovementDialog({
         </div>
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {movement.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Enregistrement impossible. Réessayez.
           </p>
         ) : null}

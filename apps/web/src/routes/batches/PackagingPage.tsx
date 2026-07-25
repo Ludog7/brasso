@@ -45,7 +45,7 @@ export function PackagingPage() {
   if (batch.isError || !batch.data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-        <p role="alert" className="text-destructive-foreground">
+        <p role="alert" className="text-destructive">
           Brassin introuvable ou injoignable.
         </p>
         <Button asChild variant="outline">

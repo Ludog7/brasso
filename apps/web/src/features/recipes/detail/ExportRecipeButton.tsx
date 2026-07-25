@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { type RecipeDetail, recipesApi } from "@/lib/api";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 
 /** Déclenche le téléchargement d'un fichier texte côté navigateur. */
 function triggerDownload(filename: string, content: string, contentType: string): void {
@@ -55,12 +56,9 @@ export function ExportRecipeButton({ recipe }: { recipe: RecipeDetail }) {
         Exporter
       </Button>
       {failed ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-        >
+        <Callout tone="destructive" role="alert">
           Export impossible. Réessaie dans un instant.
-        </p>
+        </Callout>
       ) : null}
     </div>
   );

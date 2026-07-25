@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import type { RecipeDetail, RecipeEngine, RecipeUpdateInput } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
@@ -191,19 +192,13 @@ export function GenericEngineEditor({ recipe: data }: { recipe: RecipeDetail }) 
           </Card>
 
           {localError ? (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-            >
+            <Callout tone="destructive" role="alert">
               {localError}
-            </p>
+            </Callout>
           ) : update.isError ? (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-            >
+            <Callout tone="destructive" role="alert">
               Enregistrement impossible. Vérifie ta connexion puis réessaie.
-            </p>
+            </Callout>
           ) : null}
 
           {!readOnly ? (

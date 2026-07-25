@@ -14,6 +14,7 @@ import { useEquipmentProfile } from "@/features/equipment/hooks";
 import type { BatchDetail, StockWarning } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
@@ -80,7 +81,7 @@ export function BatchDetailPage() {
   if (batch.isError || !batch.data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-        <p role="alert" className="text-destructive-foreground">
+        <p role="alert" className="text-destructive">
           Batch introuvable ou injoignable.
         </p>
         <Button variant="outline" onClick={() => navigate("/recipes")}>
@@ -134,13 +135,12 @@ export function BatchDetailPage() {
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         {planNotice?.stockWarnings && planNotice.stockWarnings.length > 0 ? (
-          <div
+          <Callout
+            tone="warning"
             role="alert"
-            className="flex flex-col gap-2 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning"
+            title="Stock insuffisant pour certains articles (indicatif, non bloquant) :"
+            className="flex flex-col gap-2"
           >
-            <p className="font-medium">
-              Stock insuffisant pour certains articles (indicatif, non bloquant) :
-            </p>
             <ul className="list-disc pl-5">
               {planNotice.stockWarnings.map((w) => (
                 <li key={w.catalogItemId}>
@@ -148,7 +148,7 @@ export function BatchDetailPage() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Callout>
         ) : null}
 
         <Card>

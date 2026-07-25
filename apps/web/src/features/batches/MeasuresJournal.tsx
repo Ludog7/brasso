@@ -121,12 +121,12 @@ export function MeasuresJournal({ batchId }: { batchId: string }) {
         </form>
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {add.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Enregistrement impossible. Réessaie dans un instant.
           </p>
         ) : null}
@@ -137,7 +137,7 @@ export function MeasuresJournal({ batchId }: { batchId: string }) {
             <span>Chargement des mesures…</span>
           </div>
         ) : measures.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Impossible de charger les mesures.
           </p>
         ) : measures.data.length === 0 ? (

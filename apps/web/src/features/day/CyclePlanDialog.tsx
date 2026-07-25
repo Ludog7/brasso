@@ -225,7 +225,7 @@ export function CyclePlanDialog({
                       id={`${id}-hint`}
                       className={
                         value === null
-                          ? "text-xs text-destructive-foreground"
+                          ? "text-xs text-destructive"
                           : "text-xs text-muted-foreground"
                       }
                       {...(value === null ? { role: "alert" as const } : {})}
@@ -244,7 +244,7 @@ export function CyclePlanDialog({
             <CyclePreview preview={preview} />
 
             {plan.isError ? (
-              <p role="alert" className="text-sm text-destructive-foreground">
+              <p role="alert" className="text-sm text-destructive">
                 Planification impossible. Vérifie la connexion et réessaie.
               </p>
             ) : null}

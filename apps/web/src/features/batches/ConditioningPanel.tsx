@@ -35,6 +35,7 @@ import type {
 } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
@@ -106,7 +107,7 @@ export function ConditioningPanel({ batchId }: { batchId: string }) {
           <CardTitle className="text-lg">Mise en condition</CardTitle>
         </CardHeader>
         <CardContent>
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Impossible de charger les contenants conditionnés.
           </p>
         </CardContent>
@@ -204,13 +205,13 @@ function CarbonationReadingForm({ batchId, line }: { batchId: string; line: Pack
   // cible. On le dit plutôt que d'offrir une saisie trompeuse.
   if (co2 === null || co2 <= 0) {
     return (
-      <p className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning">
+      <Callout tone="warning" density="compact" className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
           Aucun CO₂ visé n&apos;a été saisi pour ce contenant : la pression cible ne peut pas être
           calculée, et un relevé ne serait pas interprétable.
         </span>
-      </p>
+      </Callout>
     );
   }
 
@@ -312,7 +313,7 @@ function CarbonationReadingForm({ batchId, line }: { batchId: string; line: Pack
         </div>
 
         {target.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Calcul de la pression cible impossible. Vérifie la connexion et réessaie.
           </p>
         ) : null}
@@ -333,7 +334,7 @@ function CarbonationReadingForm({ batchId, line }: { batchId: string; line: Pack
       </div>
 
       {reading.isError ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           Enregistrement du relevé impossible. Vérifie la connexion et réessaie.
         </p>
       ) : null}
@@ -398,10 +399,7 @@ function Verdict({ verdict }: { verdict: CarbonationReadingResult }) {
   }
 
   return (
-    <div
-      role="status"
-      className="flex flex-col gap-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning"
-    >
+    <Callout tone="warning" density="compact" role="status" className="flex flex-col gap-1">
       <span className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <span>
@@ -411,6 +409,6 @@ function Verdict({ verdict }: { verdict: CarbonationReadingResult }) {
         </span>
       </span>
       {verdict.pendingReason !== null ? <span>{verdict.pendingReason}</span> : null}
-    </div>
+    </Callout>
   );
 }
