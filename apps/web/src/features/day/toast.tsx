@@ -56,7 +56,7 @@ export function DayToaster() {
           className={[
             "pointer-events-auto flex max-w-md items-center gap-3 rounded-lg border px-4 py-3 shadow-lg",
             toast.tone === "error"
-              ? "border-destructive/50 bg-destructive text-destructive-foreground"
+              ? "border-destructive-solid/50 bg-destructive-solid text-destructive-solid-foreground"
               : "border-border bg-card text-card-foreground",
           ].join(" ")}
         >

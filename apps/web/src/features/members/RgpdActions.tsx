@@ -59,7 +59,7 @@ export function RgpdActions({ member }: { member: Member }) {
         </Button>
       </div>
       {exportError ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           Export impossible. Réessayez.
         </p>
       ) : null}

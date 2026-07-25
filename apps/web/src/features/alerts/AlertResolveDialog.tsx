@@ -126,12 +126,12 @@ export function AlertResolveDialog({
         ) : null}
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {resolve.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Résolution impossible. Réessayez.
           </p>
         ) : null}

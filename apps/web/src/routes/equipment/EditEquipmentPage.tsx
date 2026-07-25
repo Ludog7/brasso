@@ -30,7 +30,7 @@ export function EditEquipmentPage() {
           </div>
         ) : profile.isError ? (
           <div className="flex flex-col items-start gap-3 py-12">
-            <p role="alert" className="text-destructive-foreground">
+            <p role="alert" className="text-destructive">
               Impossible de charger ce profil d'équipement.
             </p>
             <Button variant="outline" onClick={() => void profile.refetch()}>

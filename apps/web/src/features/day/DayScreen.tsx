@@ -71,7 +71,7 @@ export function DayScreen() {
   if (batch.isError || !batch.data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-        <p role="alert" className="text-destructive-foreground">
+        <p role="alert" className="text-destructive">
           Batch introuvable ou injoignable.
         </p>
         <Button variant="outline" onClick={() => navigate("/")}>
@@ -144,7 +144,7 @@ function StartPanel({
         Démarrer le Jour J
       </Button>
       {failed ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           Impossible de démarrer la session. Vérifie la connexion et réessaie.
         </p>
       ) : null}

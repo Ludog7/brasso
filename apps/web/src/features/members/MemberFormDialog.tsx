@@ -173,12 +173,12 @@ export function MemberFormDialog({ member, onClose }: { member?: Member; onClose
         </fieldset>
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {mutation.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Enregistrement impossible. Réessayez.
           </p>
         ) : null}

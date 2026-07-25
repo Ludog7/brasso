@@ -177,7 +177,7 @@ function DurationControl({ batchId, milestone }: { batchId: string; milestone: B
       </Button>
       <p
         id={`${inputId}-hint`}
-        className={`w-full text-xs ${valid ? "text-muted-foreground" : "text-destructive-foreground"}`}
+        className={`w-full text-xs ${valid ? "text-muted-foreground" : "text-destructive"}`}
         {...(valid ? {} : { role: "alert" as const })}
       >
         {valid
@@ -187,7 +187,7 @@ function DurationControl({ batchId, milestone }: { batchId: string; milestone: B
           : `Durée attendue : un nombre entier de jours entre ${MIN_CYCLE_DURATION_DAYS} et ${MAX_CYCLE_DURATION_DAYS}.`}
       </p>
       {adjust.isError ? (
-        <p role="alert" className="w-full text-xs text-destructive-foreground">
+        <p role="alert" className="w-full text-xs text-destructive">
           Ajustement refusé. Recharge la page et vérifie l&apos;état du jalon.
         </p>
       ) : null}
@@ -211,7 +211,7 @@ export function MilestonesTimeline({ batchId }: { batchId: string }) {
   }
   if (milestones.isError) {
     return (
-      <p role="alert" className="text-sm text-destructive-foreground">
+      <p role="alert" className="text-sm text-destructive">
         Impossible de charger les jalons du cycle.
       </p>
     );
@@ -294,7 +294,7 @@ export function VolumesSummary({ batchId }: { batchId: string }) {
   }
   if (volumes.isError) {
     return (
-      <p role="alert" className="text-sm text-destructive-foreground">
+      <p role="alert" className="text-sm text-destructive">
         Impossible de charger les volumes.
       </p>
     );
@@ -319,7 +319,7 @@ export function VolumesSummary({ batchId }: { batchId: string }) {
       </div>
 
       {data.warnings.map((warning) => (
-        <p key={warning} role="alert" className="mt-2 text-destructive-foreground">
+        <p key={warning} role="alert" className="mt-2 text-destructive">
           {warning}
         </p>
       ))}

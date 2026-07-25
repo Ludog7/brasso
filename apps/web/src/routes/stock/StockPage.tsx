@@ -23,7 +23,9 @@ import type { StockItem } from "@/lib/api";
 import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
 import { Card, CardContent } from "@/ui/card";
+import { ErrorState } from "@/ui/error-state";
 import { Label } from "@/ui/label";
+import { LoadingState } from "@/ui/loading-state";
 import { Select } from "@/ui/select";
 
 type KindFilter = CatalogKind | "ALL";
@@ -142,19 +144,12 @@ export function StockPage() {
 
         <div className="mt-6">
           {items.isPending ? (
-            <div className="flex items-center gap-3 py-12 text-muted-foreground">
-              <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-              <span>Chargement du stock…</span>
-            </div>
+            <LoadingState label="Chargement du stock…" />
           ) : items.isError ? (
-            <div className="flex flex-col items-start gap-3 py-12">
-              <p role="alert" className="text-destructive-foreground">
-                Impossible de charger le stock.
-              </p>
-              <Button variant="outline" onClick={() => void items.refetch()}>
-                Réessayer
-              </Button>
-            </div>
+            <ErrorState
+              message="Impossible de charger le stock."
+              onRetry={() => void items.refetch()}
+            />
           ) : itemList.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">

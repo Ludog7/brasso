@@ -10,7 +10,9 @@ import type { RecipeEngine, RecipeStatus } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
+import { ErrorState } from "@/ui/error-state";
 import { Label } from "@/ui/label";
+import { LoadingState } from "@/ui/loading-state";
 import { Select } from "@/ui/select";
 
 const ENGINES: RecipeEngine[] = ["BEER", "ALT_FERMENTED", "SOFT_DRINK"];
@@ -96,19 +98,12 @@ export function RecipesListPage() {
 
         <div className="mt-6">
           {recipes.isPending ? (
-            <div className="flex items-center gap-3 py-12 text-muted-foreground">
-              <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-              <span>Chargement des recettes…</span>
-            </div>
+            <LoadingState label="Chargement des recettes…" />
           ) : recipes.isError ? (
-            <div className="flex flex-col items-start gap-3 py-12">
-              <p role="alert" className="text-destructive-foreground">
-                Impossible de charger les recettes.
-              </p>
-              <Button variant="outline" onClick={() => void recipes.refetch()}>
-                Réessayer
-              </Button>
-            </div>
+            <ErrorState
+              message="Impossible de charger les recettes."
+              onRetry={() => void recipes.refetch()}
+            />
           ) : recipes.data.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-4 py-12 text-center">

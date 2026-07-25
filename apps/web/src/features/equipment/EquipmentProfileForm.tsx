@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { useBeforeUnload } from "@/features/recipes/useBeforeUnload";
 import type { EquipmentCreateInput, EquipmentProfile } from "@/lib/api";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
@@ -318,12 +319,9 @@ export function EquipmentProfileForm({
       </Card>
 
       {isError ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-        >
+        <Callout tone="destructive" role="alert">
           Enregistrement impossible. Vérifie ta connexion puis réessaie.
-        </p>
+        </Callout>
       ) : null}
 
       <div className="flex items-center gap-3">
@@ -371,7 +369,7 @@ function NumberField({ id, label, unit, error, type = "number", ...props }: Numb
         {...props}
       />
       {error ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}

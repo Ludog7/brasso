@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useImportRecipe } from "@/features/recipes/hooks";
 import { detectImportFormat, importErrors } from "@/lib/api";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 
 /** Lit un fichier texte via `FileReader` (compatible jsdom + navigateurs anciens). */
 function readFileText(file: File): Promise<string> {
@@ -74,17 +75,18 @@ export function ImportRecipeButton() {
         }}
       />
       {errors !== null ? (
-        <div
+        <Callout
+          tone="destructive"
           role="alert"
-          className="flex max-w-md flex-col gap-1 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
+          title="Import impossible :"
+          className="flex max-w-md flex-col gap-1"
         >
-          <p className="font-medium">Import impossible :</p>
           <ul className="list-disc pl-5">
             {errors.map((message) => (
               <li key={message}>{message}</li>
             ))}
           </ul>
-        </div>
+        </Callout>
       ) : null}
     </div>
   );

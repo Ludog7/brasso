@@ -31,7 +31,7 @@ export function RecipeEditorPage() {
   if (recipe.isError || !recipe.data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
-        <p role="alert" className="text-destructive-foreground">
+        <p role="alert" className="text-destructive">
           Recette introuvable ou injoignable.
         </p>
         <Button variant="outline" onClick={() => navigate("/recipes")}>

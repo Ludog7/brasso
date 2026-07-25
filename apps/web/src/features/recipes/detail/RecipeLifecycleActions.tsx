@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useArchiveRecipe, useNewVersionRecipe, usePublishRecipe } from "@/features/recipes/hooks";
 import { ApiError, publicationErrors, type RecipeDetail } from "@/lib/api";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 
 /** Message d'erreur générique d'une transition refusée hors 422 (ex. 409 conflit). */
 function transitionMessage(error: unknown): string {
@@ -79,12 +80,9 @@ export function RecipeLifecycleActions({ recipe }: { recipe: RecipeDetail }) {
           brouillon n+1 à éditer.
         </p>
         {newVersion.isError || archive.isError ? (
-          <p
-            role="alert"
-            className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-          >
+          <Callout tone="destructive" role="alert">
             {transitionMessage(newVersion.error ?? archive.error)}
-          </p>
+          </Callout>
         ) : null}
       </div>
     );
@@ -117,27 +115,25 @@ export function RecipeLifecycleActions({ recipe }: { recipe: RecipeDetail }) {
       </div>
 
       {missing !== null ? (
-        <div
+        <Callout
+          tone="warning"
           role="alert"
-          className="flex flex-col gap-2 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning"
+          title="Publication impossible en l'état — à compléter :"
+          className="flex flex-col gap-2"
         >
-          <p className="font-medium">Publication impossible en l'état — à compléter :</p>
           <ul className="list-disc pl-5">
             {missing.map((m) => (
               <li key={m}>{m}</li>
             ))}
           </ul>
-          <p className="text-xs text-warning/80">
+          <p className="text-xs">
             Corrige ces points dans l'éditeur (« Modifier »), puis publie à nouveau.
           </p>
-        </div>
+        </Callout>
       ) : publish.isError ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-        >
+        <Callout tone="destructive" role="alert">
           {transitionMessage(publish.error)}
-        </p>
+        </Callout>
       ) : null}
     </div>
   );

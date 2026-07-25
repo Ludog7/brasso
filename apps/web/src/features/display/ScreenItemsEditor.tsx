@@ -193,7 +193,7 @@ export function ScreenItemsEditor({
         )}
 
         {setItems.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Enregistrement impossible. Réessayez.
           </p>
         ) : null}

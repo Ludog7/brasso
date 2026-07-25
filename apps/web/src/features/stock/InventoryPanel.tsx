@@ -111,7 +111,7 @@ export function InventoryPanel({ items, onClose }: { items: StockItem[]; onClose
         </div>
 
         {apply.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Inventaire non enregistré. Réessayez.
           </p>
         ) : null}

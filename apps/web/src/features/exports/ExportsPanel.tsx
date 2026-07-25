@@ -93,7 +93,7 @@ export function ExportsPanel() {
       </Button>
 
       {download.isError ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           {errorMessage(download.error)}
         </p>
       ) : null}

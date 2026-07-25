@@ -190,12 +190,12 @@ export function ItemFormDialog({ item, onClose }: { item?: StockItem; onClose: (
         </label>
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {mutation.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             Enregistrement impossible. Réessayez.
           </p>
         ) : null}

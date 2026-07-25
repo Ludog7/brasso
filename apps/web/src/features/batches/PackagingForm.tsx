@@ -35,6 +35,7 @@ import type {
 } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Label } from "@/ui/label";
@@ -250,7 +251,7 @@ export function PackagingForm({
               Chargement des contenants…
             </p>
           ) : containers.isError ? (
-            <p role="alert" className="text-sm text-destructive-foreground">
+            <p role="alert" className="text-sm text-destructive">
               Impossible de charger les contenants. La saisie manuelle du volume par contenant reste
               possible.
             </p>
@@ -288,7 +289,7 @@ export function PackagingForm({
       </Card>
 
       {record.isError ? (
-        <p role="alert" className="text-sm text-destructive-foreground">
+        <p role="alert" className="text-sm text-destructive">
           Enregistrement impossible. Vérifie la connexion et réessaie.
         </p>
       ) : null}
@@ -630,12 +631,9 @@ function Figure({ label, value }: { label: string; value: string }) {
 /** Avertissement de saisie : visible, jamais bloquant. */
 function Warning({ children }: { children: React.ReactNode }) {
   return (
-    <p
-      role="alert"
-      className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-warning"
-    >
+    <Callout tone="warning" density="compact" role="alert" className="flex items-start gap-2">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>{children}</span>
-    </p>
+    </Callout>
   );
 }

@@ -26,8 +26,36 @@
   --border: oklch(0.9 0.005 260);
   --input: oklch(0.9 0.005 260);
   --ring: oklch(0.52 0.15 150);
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+
+  /*
+   * Destructive — **deux rôles distincts** (M10-07, bugs #292 et #312).
+   *
+   * L'ancienne paire `--destructive` / `--destructive-foreground` était le
+   * couple shadcn « aplat + texte posé dessus ». Un seul jeton d'aplat ne peut
+   * pas servir aussi de couleur de texte : les deux rôles réclament des
+   * luminosités **opposées** en sombre (un aplat plein veut du texte clair
+   * dessus, une teinte à 15 % veut du texte foncé). La confusion a coûté cher —
+   * `--destructive-foreground` a été employé comme couleur de texte d'erreur
+   * dans 80 endroits, où il peignait le texte dans la couleur du fond (1,00:1
+   * en clair, cf. #312).
+   *
+   * `--destructive` porte donc désormais le rôle **texte**, exactement comme
+   * `--warning` / `--success` : usages dérivés par modulation d'opacité
+   * (`text-destructive`, `bg-destructive/10`, `border-destructive/40`), et
+   * calibré sur le **pire fond réel** — le texte du jeton sur un aplat de
+   * lui-même à 10/15/20 %, sur `--background` comme sur `--card`.
+   * Pire cas mesuré : 5,07:1 en clair, 5,73:1 en sombre.
+   *
+   * L'affordance **pleine** (bouton d'anonymisation, toast d'erreur) a sa paire
+   * explicite `--destructive-solid` / `--destructive-solid-foreground`. Elle
+   * n'est **pas** surchargée en sombre, et ce n'est pas un oubli : le texte de
+   * cette affordance est posé sur son propre aplat, jamais sur la page — son
+   * contraste ne dépend donc pas du thème. Une seule valeur tient AA dans les
+   * deux (5,50:1 nu, 5,07:1 au survol `/90` en clair, 6,36:1 en sombre).
+   */
+  --destructive: oklch(0.47 0.18 25);
+  --destructive-solid: oklch(0.54 0.22 25);
+  --destructive-solid-foreground: oklch(0.99 0 0);
 
   /*
    * Jetons sémantiques d'avertissement et de succès (M10-10). Ils remplacent les
@@ -53,6 +81,14 @@
    * Valeurs actuelles, /20 sur `--background` : warning 4,66:1, success 4,65:1.
    * La marge au-dessus de 4,5 est délibérée — se caler au ras du seuil rend
    * n'importe quel futur ajustement de fond silencieusement non conforme.
+   *
+   * ⚠️ **Ne jamais atténuer l'encre** (`text-warning/80`, `text-destructive/70`…).
+   * C'est tentant pour hiérarchiser une ligne secondaire dans un encart, et ça
+   * casse AA : mesuré à **3,74:1** en clair, sur du texte de 12 px, pour
+   * `text-warning/80` posé sur `bg-warning/10` (M10-07 en a retiré 3 occurrences).
+   * L'opacité module les **fonds et les filets**, jamais le texte — la hiérarchie
+   * se porte à la taille et à la graisse. Un garde de source asservit la règle
+   * (`theme-modulated-ink-guard.test.ts`).
    */
   --warning: oklch(0.49 0.14 60);
   --success: oklch(0.46 0.12 165);
@@ -75,8 +111,10 @@
   --border: oklch(0.32 0.012 260);
   --input: oklch(0.34 0.012 260);
   --ring: oklch(0.72 0.16 150);
-  --destructive: oklch(0.64 0.2 25);
-  --destructive-foreground: oklch(0.98 0.003 260);
+
+  /* Rôle texte : contrepartie claire, comme --warning / --success. La paire
+     --destructive-solid n'est volontairement pas surchargée (cf. :root). */
+  --destructive: oklch(0.78 0.12 25);
 
   /* Contreparties sombres — calées sur le rendu actuel (amber-200/300,
      emerald-300/400) pour que le sombre reste visuellement équivalent. */
@@ -101,7 +139,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-destructive-solid-foreground: var(--destructive-solid-foreground);
   --color-warning: var(--warning);
   --color-success: var(--success);
   --color-chart-gravity: var(--chart-gravity);

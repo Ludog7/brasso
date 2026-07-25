@@ -13,11 +13,10 @@ import { describe, expect, it } from "vitest";
 // Seuil retenu : 4,5:1 (AA, texte normal) — c'est le seuil que le ticket M10-10
 // impose aux jetons `warning`/`success`.
 //
-// Hors périmètre volontaire : `--destructive` (tonalité "destructive" du badge,
-// apps/web/src/ui/badge.tsx) n'atteint PAS AA en clair (≈3,78:1, documenté dans
-// le fichier) — c'est un défaut connu suivi par le bug #292, assumé et non
-// corrigé par ce ticket. Il n'est délibérément couvert par AUCUNE assertion
-// AA ci-dessous.
+// Depuis M10-07, `--destructive` est corrigé (bug #292) et porte le rôle
+// **texte**, exactement comme `--warning`/`--success` : les assertions AA sur
+// ce jeton (et sur la nouvelle paire d'aplat `--destructive-solid` /
+// `--destructive-solid-foreground`) sont ajoutées plus bas dans ce fichier.
 
 // `new URL("../index.css", import.meta.url)` littéral serait spécifiquement
 // reconnu par Vite comme une référence d'asset (et réécrit vers une URL servie,
@@ -231,5 +230,140 @@ describe("non-régression du rendu sombre (#290)", () => {
 
   it("--success reste clair en sombre (L ≥ 0.8)", () => {
     expect(requireToken(darkTokens, "success")[0]).toBeGreaterThanOrEqual(0.8);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// M10-07 — bug #292 : `--destructive` scindé en deux rôles (texte / aplat).
+// Même méthodologie que --warning/--success ci-dessus : valeurs LUES depuis
+// index.css, jamais recopiées. Cf. plan de test M10-07 point A.
+// ---------------------------------------------------------------------------
+
+describe("jeton --destructive — rôle texte (bug #292, M10-07)", () => {
+  describe("thème clair (:root)", () => {
+    it.each([
+      ["destructive", "card"],
+      ["destructive", "background"],
+    ] as const)("--%s sur --%s atteint ≥ 4,5:1", (token, bg) => {
+      const fg = oklchToLinearSrgb(requireToken(lightTokens, token));
+      const bgLin = oklchToLinearSrgb(requireToken(lightTokens, bg));
+      expect(contrastRatio(fg, bgLin)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    });
+
+    it.each([
+      ["destructive", "card", 0.1],
+      ["destructive", "card", 0.15],
+      ["destructive", "card", 0.2],
+      ["destructive", "background", 0.1],
+      ["destructive", "background", 0.15],
+      ["destructive", "background", 0.2],
+    ] as const)(
+      "--%s sur un aplat de lui-même à %s posé sur --%s atteint ≥ 4,5:1",
+      (token, bg, alpha) => {
+        const fgLin = oklchToLinearSrgb(requireToken(lightTokens, token));
+        const bgLin = oklchToLinearSrgb(requireToken(lightTokens, bg));
+        const tintLin = compositeOver(fgLin, alpha, bgLin);
+        expect(contrastRatio(fgLin, tintLin)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      },
+    );
+  });
+
+  describe("thème sombre (.dark)", () => {
+    it.each([
+      ["destructive", "card"],
+      ["destructive", "background"],
+    ] as const)("--%s sur --%s atteint ≥ 4,5:1", (token, bg) => {
+      const fg = oklchToLinearSrgb(requireToken(darkTokens, token));
+      const bgLin = oklchToLinearSrgb(requireToken(darkTokens, bg));
+      expect(contrastRatio(fg, bgLin)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    });
+
+    it.each([
+      ["destructive", "card", 0.1],
+      ["destructive", "card", 0.15],
+      ["destructive", "card", 0.2],
+      ["destructive", "background", 0.1],
+      ["destructive", "background", 0.15],
+      ["destructive", "background", 0.2],
+    ] as const)(
+      "--%s sur un aplat de lui-même à %s posé sur --%s atteint ≥ 4,5:1",
+      (token, bg, alpha) => {
+        const fgLin = oklchToLinearSrgb(requireToken(darkTokens, token));
+        const bgLin = oklchToLinearSrgb(requireToken(darkTokens, bg));
+        const tintLin = compositeOver(fgLin, alpha, bgLin);
+        expect(contrastRatio(fgLin, tintLin)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      },
+    );
+  });
+});
+
+/**
+ * Résout un jeton pour un thème donné, avec **repli sur `:root`** : la paire
+ * `--destructive-solid` / `--destructive-solid-foreground` n'est délibérément
+ * définie que dans `:root` (cf. commentaire index.css) — en `.dark`, c'est la
+ * cascade CSS normale qui la restitue depuis `:root`, pas une redéfinition
+ * absente par oubli. `requireToken` seul lèverait ici puisque le bloc `.dark`
+ * ne la contient pas ; on reproduit donc explicitement ce repli plutôt que de
+ * recopier la valeur de `:root` en dur.
+ */
+function resolveWithRootFallback(
+  themeTokens: Record<string, OklchTriple>,
+  name: string,
+): OklchTriple {
+  return themeTokens[name] ?? requireToken(lightTokens, name);
+}
+
+describe("jetons --destructive-solid / --destructive-solid-foreground — rôle aplat (M10-07)", () => {
+  it.each(["clair", "sombre"] as const)(
+    "le texte de l'aplat sur l'aplat plein atteint ≥ 4,5:1 (thème %s)",
+    (theme) => {
+      const tokens = theme === "clair" ? lightTokens : darkTokens;
+      const fg = oklchToLinearSrgb(resolveWithRootFallback(tokens, "destructive-solid-foreground"));
+      const bg = oklchToLinearSrgb(resolveWithRootFallback(tokens, "destructive-solid"));
+      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    },
+  );
+
+  // Survol (`hover:bg-destructive-solid/90`) : l'aplat plein composité à 90 %
+  // sur la surface de page derrière le bouton — même méthode `compositeOver`
+  // que pour les teintes de --warning/--success ci-dessus.
+  it.each([
+    ["clair", "card"],
+    ["clair", "background"],
+    ["sombre", "card"],
+    ["sombre", "background"],
+  ] as const)(
+    "thème %s : survol /90 composité sur --%s atteint encore ≥ 4,5:1",
+    (theme, surface) => {
+      const tokens = theme === "clair" ? lightTokens : darkTokens;
+      const fg = oklchToLinearSrgb(resolveWithRootFallback(tokens, "destructive-solid-foreground"));
+      const solidLin = oklchToLinearSrgb(resolveWithRootFallback(tokens, "destructive-solid"));
+      const surfaceLin = oklchToLinearSrgb(requireToken(tokens, surface));
+      const hoverLin = compositeOver(solidLin, 0.9, surfaceLin);
+      expect(contrastRatio(fg, hoverLin)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    },
+  );
+
+  it("--destructive-solid n'est pas surchargé dans le bloc .dark", () => {
+    expect(darkTokens["destructive-solid"]).toBeUndefined();
+  });
+
+  it("--destructive-solid-foreground n'est pas surchargé dans le bloc .dark", () => {
+    expect(darkTokens["destructive-solid-foreground"]).toBeUndefined();
+  });
+});
+
+describe("jeton retiré : --destructive-foreground (#312, M10-07)", () => {
+  it("n'existe plus ni dans :root ni dans .dark", () => {
+    expect(lightTokens["destructive-foreground"]).toBeUndefined();
+    expect(darkTokens["destructive-foreground"]).toBeUndefined();
+  });
+
+  it("aucune déclaration `--destructive-foreground:` nulle part dans index.css", () => {
+    // Recherche sur le fichier entier (pas seulement les blocs extraits) : une
+    // réintroduction ailleurs qu'à la racine ou dans .dark serait aussi une
+    // régression. `--destructive-solid-foreground:` ne doit PAS matcher ici
+    // (le tiret de "solid-" casse la contiguïté de la sous-chaîne).
+    expect(css).not.toMatch(/--destructive-foreground\s*:/);
   });
 });

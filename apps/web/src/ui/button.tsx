@@ -13,6 +13,14 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:opacity-90",
         outline: "border border-input bg-transparent hover:bg-muted",
         ghost: "hover:bg-muted",
+        // Action irréversible (anonymisation RGPD…). Emploie la paire d'aplat
+        // `--destructive-solid`, seule calibrée pour porter du texte dessus :
+        // 5,50:1 au repos, et le survol `/90` reste au-dessus de AA dans les
+        // deux thèmes (5,07:1 en clair) — c'est ce qui a fixé la luminosité du
+        // jeton, cf. index.css. Le jeton `--destructive` nu est une encre, pas
+        // un fond (#312).
+        destructive:
+          "bg-destructive-solid text-destructive-solid-foreground hover:bg-destructive-solid/90",
       },
       size: {
         default: "min-h-12 px-5 py-3",

@@ -132,12 +132,12 @@ export function MappingFormDialog({
         </div>
 
         {error ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
         {mutation.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {errorMessage(mutation.error)}
           </p>
         ) : null}

@@ -64,7 +64,7 @@ export function AnonymizeConfirmDialog({
         </div>
 
         {anonymize.isError ? (
-          <p role="alert" className="text-sm text-destructive-foreground">
+          <p role="alert" className="text-sm text-destructive">
             {alreadyDone
               ? "Ce membre a déjà été anonymisé."
               : "Anonymisation impossible. Réessayez."}
@@ -75,12 +75,7 @@ export function AnonymizeConfirmDialog({
           <Button type="button" variant="outline" onClick={onClose} disabled={anonymize.isPending}>
             Annuler
           </Button>
-          <Button
-            type="button"
-            onClick={submit}
-            disabled={!canConfirm}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
+          <Button type="button" variant="destructive" onClick={submit} disabled={!canConfirm}>
             {anonymize.isPending ? (
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
             ) : null}

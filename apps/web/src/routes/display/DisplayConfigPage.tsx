@@ -72,7 +72,7 @@ export function DisplayConfigPage() {
           </div>
         ) : surfaces.isError ? (
           <div className="flex flex-col items-start gap-3 py-12">
-            <p role="alert" className="text-destructive-foreground">
+            <p role="alert" className="text-destructive">
               Impossible de charger les surfaces.
             </p>
             <Button variant="outline" onClick={() => void surfaces.refetch()}>

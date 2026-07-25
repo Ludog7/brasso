@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import type { BeerDetails, RecipeDetail, RecipeUpdateInput } from "@/lib/api";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
+import { Callout } from "@/ui/callout";
 
 import { EditorHeader } from "../EditorHeader";
 import { useBjcpStyles, useSaveRecipeDraft } from "../hooks";
@@ -196,19 +197,13 @@ export function BeerEditor({ recipe }: BeerEditorProps) {
             />
 
             {localError ? (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-              >
+              <Callout tone="destructive" role="alert">
                 {localError}
-              </p>
+              </Callout>
             ) : save.isError ? (
-              <p
-                role="alert"
-                className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground"
-              >
+              <Callout tone="destructive" role="alert">
                 Enregistrement impossible. Vérifie les champs puis réessaie.
-              </p>
+              </Callout>
             ) : null}
 
             {!readOnly ? (
