@@ -81,6 +81,14 @@
    * Valeurs actuelles, /20 sur `--background` : warning 4,66:1, success 4,65:1.
    * La marge au-dessus de 4,5 est délibérée — se caler au ras du seuil rend
    * n'importe quel futur ajustement de fond silencieusement non conforme.
+   *
+   * ⚠️ **Ne jamais atténuer l'encre** (`text-warning/80`, `text-destructive/70`…).
+   * C'est tentant pour hiérarchiser une ligne secondaire dans un encart, et ça
+   * casse AA : mesuré à **3,74:1** en clair, sur du texte de 12 px, pour
+   * `text-warning/80` posé sur `bg-warning/10` (M10-07 en a retiré 3 occurrences).
+   * L'opacité module les **fonds et les filets**, jamais le texte — la hiérarchie
+   * se porte à la taille et à la graisse. Un garde de source asservit la règle
+   * (`theme-modulated-ink-guard.test.ts`).
    */
   --warning: oklch(0.49 0.14 60);
   --success: oklch(0.46 0.12 165);

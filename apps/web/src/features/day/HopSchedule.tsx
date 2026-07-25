@@ -90,6 +90,15 @@ export function HopSchedule({ step, state }: { step: StepSpec; state: DayState }
   const soon = schedule.filter((item) => item.status === "soon");
   const acknowledge = (key: string) => setAcknowledged((current) => new Set(current).add(key));
 
+  // Les deux encarts ci-dessous n'emploient **volontairement pas** `<Callout>`
+  // (M10-07). Ils n'étaient pas des copies du motif d'encart : ils portent un
+  // traitement plus fort, taillé pour être lu à distance sur la tablette
+  // d'atelier — filet doublé, aplat à 15 %, et surtout un texte qui **hérite de
+  // `--foreground`** au lieu de prendre la couleur du ton. Les passer au
+  // `Callout` aurait recoloré leur contenu (titre, quantité, bouton), soit un
+  // changement visuel que M10-07 s'interdit. Contraste vérifié à cette occasion :
+  // `--foreground` sur `bg-destructive/15` donne 14,42:1 en clair et 13,99:1 en
+  // sombre — au-delà de AA, rien à corriger.
   return (
     <section aria-label="Ajouts de houblon" className="flex w-full max-w-xs flex-col gap-3">
       {due.map((item) => (
