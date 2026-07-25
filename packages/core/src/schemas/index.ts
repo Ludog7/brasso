@@ -15,4 +15,5 @@ export * from "./member.js";
 export * from "./recipe.js";
 export * from "./recipeParts.js";
 export * from "./recipeSchema.js";
+export * from "./settings.js";
 export * from "./stock.js";
