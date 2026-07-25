@@ -43,6 +43,9 @@ import { reconciliationRoutes } from "./modules/reconciliation/routes.js";
 import { ReconciliationService } from "./modules/reconciliation/service.js";
 import type { CatalogRepository } from "./modules/referentials/repository.js";
 import { referentialsRoutes } from "./modules/referentials/routes.js";
+import type { SettingsRepository } from "./modules/settings/repository.js";
+import { settingsRoutes } from "./modules/settings/routes.js";
+import type { ServiceEnvResolver } from "./modules/settings/service.js";
 import type { StockRepository } from "./modules/stock/repository.js";
 import { stockRoutes } from "./modules/stock/routes.js";
 import type { TransactionRepository } from "./modules/transactions/repository.js";
@@ -98,6 +101,10 @@ export interface BuildAppOptions {
   exportRepository?: ExportRepository;
   /** Repository module d'affichage injecté (tests) ; sinon adossé à Prisma. */
   displayRepository?: DisplayRepository;
+  /** Repository options générales injecté (tests) ; sinon adossé à Prisma. */
+  settingsRepository?: SettingsRepository;
+  /** Résolveur d'environnement des services (tests) ; sinon lecture de `process.env`. */
+  serviceEnvResolver?: ServiceEnvResolver;
 }
 
 /**
@@ -180,6 +187,18 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
     prefix: "/api",
     repository: opts.memberRepository,
     auditRepository,
+  });
+
+  // Options générales (M10-05) : ressource RBAC `options` (ADR-12) — lecture pour
+  // les 4 rôles, écriture `admin` seul et **auditée**. Porte aussi le sous-ensemble
+  // public de l'écran de connexion (3 champs, hors matrice) : sous le préfixe
+  // `/api` et non à la racine, car Caddy ne route vers l'API que `/api/*`,
+  // `/auth/*`, `/health` et `/webhooks/*` (#215).
+  await app.register(settingsRoutes, {
+    prefix: "/api",
+    repository: opts.settingsRepository,
+    auditRepository,
+    envResolver: opts.serviceEnvResolver,
   });
 
   // Rapprochement cotisation→membre (M6-08) : service partagé entre les endpoints

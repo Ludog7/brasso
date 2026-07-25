@@ -16,6 +16,14 @@ export type Role = (typeof ROLES)[number];
  * Ressources protégées. `transactions` (externes, read-only ADR-09) et
  * `mapping` (SKU) sont deux ressources distinctes car la caisse a des droits
  * asymétriques dessus (R transactions / CRUD mapping).
+ *
+ * `parametres` et `options` le sont pour la même raison (ADR-12) : `parametres`
+ * garde l'administration des comptes, `options` porte les options générales
+ * (nom, logo, couleur de marque, services, templates). Ouvrir `parametres:read`
+ * pour laisser un brasseur lire le logo aurait ouvert, du même geste, la liste
+ * des utilisateurs. La frontière est à tenir à chaque nouveau réglage : ce qui
+ * touche aux comptes ou à la sécurité va dans `parametres`, le reste dans
+ * `options`.
  */
 export const RESOURCES = [
   "recettes",
@@ -25,6 +33,7 @@ export const RESOURCES = [
   "mapping",
   "affichage",
   "parametres",
+  "options",
   "auditLog",
 ] as const;
 export type Resource = (typeof RESOURCES)[number];
@@ -56,7 +65,11 @@ const NONE = [] as const satisfies readonly Action[];
  * | Mapping SKU    | CRUD  | R        | CRUD         | —                    |
  * | Affichage      | CRUD  | RU       | RU           | —                    |
  * | Paramètres/usr | CRUD  | —        | —            | —                    |
+ * | Options        | CRUD  | R        | R            | R                    |
  * | AuditLog       | R     | —        | —            | R                    |
+ *
+ * La ligne `Options` est ajoutée par **ADR-12** (elle n'est pas dans la §3.5
+ * d'origine) ; la ligne `Paramètres/usr` est laissée **strictement inchangée**.
  */
 export const RBAC_MATRIX: Record<Resource, Record<Role, readonly Action[]>> = {
   recettes: { admin: CRUD, brasseur: CRUD, caisse: R, rgpd: NONE },
@@ -71,6 +84,11 @@ export const RBAC_MATRIX: Record<Resource, Record<Role, readonly Action[]>> = {
   mapping: { admin: CRUD, brasseur: R, caisse: CRUD, rgpd: NONE },
   affichage: { admin: CRUD, brasseur: RU, caisse: RU, rgpd: NONE },
   parametres: { admin: CRUD, brasseur: NONE, caisse: NONE, rgpd: NONE },
+  // ADR-12 : lecture pour les **quatre** rôles (le critère de démo M10 exige que
+  // l'identité s'applique à tout l'écran, pour tout le monde) ; écriture pour le
+  // seul `admin`. Un non-admin qui tente d'écrire est refusé **ici**, pas par
+  // l'interface — c'est la matrice qui décide, l'écran ne fait que s'y conformer.
+  options: { admin: CRUD, brasseur: R, caisse: R, rgpd: R },
   auditLog: { admin: R, brasseur: NONE, caisse: NONE, rgpd: R },
 };
 

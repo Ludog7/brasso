@@ -34,6 +34,8 @@ const EXPECTED: Record<Resource, Record<Role, Action[]>> = {
   mapping: { admin: C, brasseur: ["read"], caisse: C, rgpd: [] },
   affichage: { admin: C, brasseur: ["read", "update"], caisse: ["read", "update"], rgpd: [] },
   parametres: { admin: C, brasseur: [], caisse: [], rgpd: [] },
+  // ADR-12 (M10-05) : lecture pour les 4 rôles, écriture réservée à `admin`.
+  options: { admin: C, brasseur: ["read"], caisse: ["read"], rgpd: ["read"] },
   auditLog: { admin: ["read"], brasseur: [], caisse: [], rgpd: ["read"] },
 };
 
@@ -71,6 +73,45 @@ describe("matrice RBAC §3.5", () => {
     expect(can(["brasseur", "caisse"], "recettes", "update")).toBe(true); // via brasseur
     expect(can(["caisse"], "recettes", "update")).toBe(false);
     expect(can([], "recettes", "read")).toBe(false); // aucun rôle
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1bis. Ressource `options` (ADR-12, M10-05) — cas 1 à 4 du plan de test.
+//    Le for-loop ci-dessus couvre déjà toutes les cellules via EXPECTED, mais
+//    la DoD exige des cas de refus explicites, par rôle et par action.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("ressource options (ADR-12, M10-05)", () => {
+  it("options figure dans RESOURCES", () => {
+    expect(RESOURCES).toContain("options");
+  });
+
+  it("read autorisé pour les 4 rôles", () => {
+    for (const role of ROLES) {
+      expect(roleCan(role, "options", "read"), role).toBe(true);
+    }
+  });
+
+  it("create/update/delete : admin autorisé, refusé pour brasseur/caisse/rgpd (un cas par rôle et par action)", () => {
+    const writeActions: Action[] = ["create", "update", "delete"];
+    for (const action of writeActions) {
+      expect(roleCan("admin", "options", action), `admin/${action}`).toBe(true);
+      for (const role of ["brasseur", "caisse", "rgpd"] as const) {
+        expect(roleCan(role, "options", action), `${role}/${action}`).toBe(false);
+      }
+    }
+  });
+
+  it("non-régression : parametres reste admin CRUD, rien pour les trois autres", () => {
+    for (const action of ACTIONS.filter(
+      (a): a is Action => a === "create" || a === "read" || a === "update" || a === "delete",
+    )) {
+      expect(roleCan("admin", "parametres", action), `admin/${action}`).toBe(true);
+      for (const role of ["brasseur", "caisse", "rgpd"] as const) {
+        expect(roleCan(role, "parametres", action), `${role}/${action}`).toBe(false);
+      }
+    }
   });
 });
 
