@@ -14,6 +14,7 @@ import type { AuditRepository } from "./modules/audit/repository.js";
 import { PrismaAuditRepository } from "./modules/audit/repository.js";
 import { auditRoutes } from "./modules/audit/routes.js";
 import { AuditService } from "./modules/audit/service.js";
+import { pinRoutes } from "./modules/auth/pin.routes.js";
 import type { AuthRepository } from "./modules/auth/repository.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import type { BatchCycleRepository } from "./modules/batches/cycle.repository.js";
@@ -144,13 +145,24 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   // Rate-limit désactivé par défaut : activé explicitement par route (login).
   await app.register(rateLimit, { global: false });
   await app.register(errorHandler);
-  await app.register(authPlugin, { repository: opts.authRepository });
+
+  // Repository d'audit résolu **avant** l'auth : les modules membres/RGPD/
+  // rapprochement/options le partagent (via `AuditService.record`), et depuis
+  // M10-06 la bascule par PIN aussi — ADR-13 §6 exige que bascules, échecs,
+  // verrouillages, poses et réinitialisations soient tracés.
+  const auditRepository = opts.auditRepository ?? new PrismaAuditRepository(prisma);
+
+  await app.register(authPlugin, { repository: opts.authRepository, auditRepository });
   // RBAC après l'auth (en dépend) et AVANT les modules : son hook `onRoute`
   // n'arme le deny-by-default que sur les routes enregistrées ensuite.
   await app.register(rbacPlugin);
 
   await app.register(healthRoutes);
   await app.register(authRoutes);
+  // Bascule d'utilisateur par PIN (M10-06, ADR-13) : sous `/auth` comme le reste
+  // de l'authentification. Les routes d'administration du PIN d'autrui relèvent
+  // de `parametres` (ADR-12) — aucune ligne ajoutée à la matrice §3.5.
+  await app.register(pinRoutes);
   await app.register(recipesRoutes, { prefix: "/api", repository: opts.recipeRepository });
   await app.register(equipmentRoutes, { prefix: "/api", repository: opts.equipmentRepository });
   await app.register(batchesRoutes, {
@@ -175,10 +187,6 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
     catalogRepository: opts.catalogRepository,
   });
   await app.register(stockRoutes, { prefix: "/api", repository: opts.stockRepository });
-
-  // Repository d'audit résolu une fois : partagé par les modules membres/RGPD/
-  // rapprochement (via `AuditService.record`) pour tracer les actions sensibles.
-  const auditRepository = opts.auditRepository ?? new PrismaAuditRepository(prisma);
 
   // Journal d'audit (M6-03).
   await app.register(auditRoutes, { prefix: "/api", repository: auditRepository });

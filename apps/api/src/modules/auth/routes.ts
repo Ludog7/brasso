@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
 
 import { SESSION_COOKIE } from "../../plugins/auth.js";
+import { setSessionCookie } from "./cookie.js";
 import { InvalidCredentialsError } from "./service.js";
 
 const loginBody = z.object({
@@ -31,19 +32,9 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       }
 
       try {
-        const { user, token, expiresAt } = await app.authService.login(
-          parsed.data.email,
-          parsed.data.password,
-        );
-        reply.setCookie(SESSION_COOKIE, token, {
-          httpOnly: true,
-          secure: app.config.NODE_ENV === "production",
-          sameSite: "lax",
-          path: "/",
-          signed: true,
-          expires: expiresAt,
-        });
-        return reply.send({ user });
+        const session = await app.authService.login(parsed.data.email, parsed.data.password);
+        setSessionCookie(app, reply, session);
+        return reply.send({ user: session.user });
       } catch (err) {
         if (err instanceof InvalidCredentialsError) {
           return reply
@@ -67,11 +58,17 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
 
   // Hors RBAC (aucune ressource métier) mais authentification requise : la
   // route porte sa propre garde `authenticate`.
+  //
+  // `authMethod` est exposé parce que le client en a besoin pour deux décisions
+  // d'écran : proposer (ou non) la pose d'un PIN, qui exige une session ouverte
+  // par mot de passe (ADR-13 §5), et savoir qu'une session PIN se refermera sur
+  // inactivité. Ce n'est pas une donnée sensible : c'est le niveau de preuve de
+  // la session que le client détient déjà.
   app.get(
     "/auth/me",
     { config: { rbacExempt: true }, preHandler: [app.authenticate] },
     (request) => {
-      return { user: request.user };
+      return { user: request.user, authMethod: request.authMethod };
     },
   );
 };
