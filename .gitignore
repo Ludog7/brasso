@@ -38,6 +38,10 @@ Thumbs.db
 .docker-data/
 pgdata/
 
+# Médias téléversés (M10-13) — `MEDIA_DIR` par défaut en dev, et son homologue
+# de test. Le logo d'une instance est une donnée d'exploitation, pas du code.
+var/
+
 # Sauvegardes base (M8-03) — ne jamais versionner un dump (données personnelles, RGPD)
 /backups/
 *.dump

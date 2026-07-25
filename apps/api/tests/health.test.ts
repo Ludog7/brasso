@@ -10,6 +10,7 @@ const testConfig: AppConfig = {
   SESSION_SECRET: "test-secret-at-least-16-chars",
   RATE_LIMIT_MAX: 100,
   RATE_LIMIT_WINDOW: "1 minute",
+  MEDIA_DIR: "./var/test-media",
 };
 
 describe("GET /health", () => {

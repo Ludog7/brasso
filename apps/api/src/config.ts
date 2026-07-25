@@ -11,6 +11,16 @@ export const configSchema = z.object({
   SESSION_SECRET: z.string().min(16, "SESSION_SECRET doit faire au moins 16 caractères"),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
   RATE_LIMIT_WINDOW: z.string().default("1 minute"),
+  /**
+   * Répertoire des médias téléversés (logo — M10-13, §9.2 Q8). Il vit sur le
+   * **volume** de la VM, hors de l'image : une image reconstruite ne doit pas
+   * emporter le logo, et une sauvegarde du volume doit le contenir.
+   *
+   * Le défaut est relatif au répertoire de travail, ce qui rend le dépôt
+   * fonctionnel en développement sans configuration. En production,
+   * `docker-compose.yml` le pointe vers le volume monté.
+   */
+  MEDIA_DIR: z.string().min(1).default("./var/media"),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;

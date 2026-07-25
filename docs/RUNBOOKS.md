@@ -109,6 +109,23 @@ l'API est **dérivée** des `POSTGRES_*` ; la ligne `DATABASE_URL` du `.env` ser
 - Un dump produit par `scripts/backup/backup.sh` (format `pg_dump -Fc`).
 - Accès à la base via `DATABASE_URL` ou les variables `PG*` (voir `scripts/backup/README.md`).
 
+> ⚠️ **Le dump ne contient pas les médias téléversés** (logo de l'instance, M10-13).
+> La base ne stocke que le **chemin** du fichier ; l'image vit sur le volume
+> `media` (`MEDIA_DIR`, §9.2 Q8). Une restauration qui n'emporte que la base
+> laisse donc une référence valide vers un fichier absent : l'application
+> fonctionne, mais le logo répond 404 partout, y compris sur l'écran de
+> connexion. Sauvegarder et restaurer le volume **avec** le dump :
+>
+> ```bash
+> # Sauvegarde du volume de médias, à côté du dump
+> docker run --rm -v brasso_media:/media -v "$PWD/backups:/out" alpine \
+>   tar czf /out/brasso-media-$(date +%Y%m%d-%H%M%S).tar.gz -C /media .
+>
+> # Restauration dans le volume (API arrêtée)
+> docker run --rm -v brasso_media:/media -v "$PWD/backups:/in" alpine \
+>   tar xzf /in/brasso-media-AAAAMMJJ-HHMMSS.tar.gz -C /media
+> ```
+
 **Étapes**
 
 1. (Optionnel mais recommandé) Prendre une sauvegarde de l'état courant avant toute manipulation :
