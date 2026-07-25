@@ -74,3 +74,6 @@ export * from "./calculators/index.js";
 
 // Cycle post-ensemencement — jalons datés fermentation/dry hop/cold crash/garde (M9-05, FORMULES §13.1).
 export * from "./batchCycle/index.js";
+
+// Politique du PIN de bascule sur poste partagé — longueur, trivialité, verrouillage, session (M10-06, ADR-13).
+export * from "./auth/index.js";
