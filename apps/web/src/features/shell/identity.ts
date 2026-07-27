@@ -38,14 +38,20 @@ export interface BrandIdentity {
   logoUrl: string | null;
   /** `false` tant que l'instance n'a pas de nom : l'écran peut le signaler. */
   configured: boolean;
+  /** `#RRGGBB` saisi en Apparence, ou `null` — consommé par la dérivation de thème (M10-11). */
+  brandColor: string | null;
 }
 
 /**
  * Dernière identité connue. Toute erreur de lecture (mode privé, quota, JSON
  * corrompu) rend `undefined` : une identité de bandeau ne vaut pas un écran
  * blanc, et l'appel réseau reste la voie normale.
+ *
+ * Exportée : c'est aussi la source lue par le bootstrap de thème
+ * (`features/theme/bootstrap.ts`) pour dériver `--brand*` **avant** le premier
+ * rendu, hors ligne compris (ADR-14 §5) — sans dupliquer cette lecture.
  */
-function readStoredIdentity(): PublicSettings | undefined {
+export function readStoredIdentity(): PublicSettings | undefined {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw === null) {
@@ -103,6 +109,7 @@ export function resolveIdentity(settings: PublicSettings | undefined): BrandIden
     name: name === undefined || name === "" ? FALLBACK_BRAND_NAME : name,
     logoUrl: settings?.logoPath ? settingsApi.logoUrl(settings.logoPath) : null,
     configured: name !== undefined && name !== "",
+    brandColor: settings?.brandColor ?? null,
   };
 }
 
