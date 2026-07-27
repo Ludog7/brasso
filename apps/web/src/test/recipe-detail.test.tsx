@@ -312,3 +312,19 @@ describe("page détail — versions & lecture seule", () => {
     ).toBe(true);
   });
 });
+
+// M10-09 §B/C — `EditorHeader` (partagé par cette page et les éditeurs BEER/ALT/
+// SOFT/générique) a reçu l'identité et le badge dans cette session ; le composant
+// étant unique, le prouver via ce consommateur suffit pour tous les autres.
+describe("bandeau (M10-09) — identité et badge sur l'en-tête d'éditeur partagé", () => {
+  it("identité et badge affichés sur la page détail (/recipes/:id)", async () => {
+    const recipe = makeRecipe({ engine: "BEER", name: "IPA maison" });
+    recipes.push(recipe);
+    installFetch();
+    renderApp([`/recipes/${recipe.id}`]);
+
+    await screen.findByRole("heading", { name: "IPA maison" });
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});

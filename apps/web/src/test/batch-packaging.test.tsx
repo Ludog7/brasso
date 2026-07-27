@@ -482,3 +482,17 @@ describe("écran de conditionnement (M9-13)", () => {
     });
   });
 });
+
+// M10-09 §B/C — cet écran a reçu l'identité et le badge dans son en-tête
+// flèche-retour (édition directe) au cours de cette session ; aucun test
+// au-delà de /stock et du Jour J (shell-header.test.tsx) ne couvrait cette
+// migration précise.
+describe("bandeau (M10-09) — identité et badge sur le conditionnement", () => {
+  it("identité et badge affichés sur /batches/:id/packaging", async () => {
+    renderPackaging();
+    await formReady();
+
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});

@@ -199,3 +199,18 @@ describe("détail d'un batch (M3-09)", () => {
     expect(post?.body).toMatchObject({ status: "EN_BRASSAGE" });
   });
 });
+
+// M10-09 §B/C — cet écran a reçu l'identité et le badge dans son en-tête
+// flèche-retour (édition directe) au cours de cette session ; aucun test
+// au-delà de /stock et du Jour J (shell-header.test.tsx) ne couvrait cette
+// migration précise.
+describe("bandeau (M10-09) — identité et badge sur le détail d'un batch", () => {
+  it("identité et badge affichés sur /batches/:id", async () => {
+    installFetch();
+    renderApp(["/batches/b1"]);
+
+    await screen.findByText(/Batch nº 7/);
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});

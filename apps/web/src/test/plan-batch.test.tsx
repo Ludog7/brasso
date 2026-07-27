@@ -240,3 +240,18 @@ describe("planifier un batch (M3-08)", () => {
     expect(screen.queryByRole("button", { name: /créer le batch/i })).not.toBeInTheDocument();
   });
 });
+
+// M10-09 §B/C — cet écran a reçu l'identité et le badge dans son en-tête
+// flèche-retour (édition directe, pas via `EditorHeader`) au cours de cette
+// session ; aucun test au-delà de /stock et du Jour J (shell-header.test.tsx)
+// ne couvrait cette migration précise.
+describe("bandeau (M10-09) — identité et badge sur la planification", () => {
+  it("identité et badge affichés sur /batches/new/:recipeId", async () => {
+    installFetch();
+    renderApp(["/batches/new/r1"]);
+
+    await screen.findByLabelText(/profil d'équipement/i);
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});
