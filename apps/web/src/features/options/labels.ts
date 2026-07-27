@@ -9,21 +9,15 @@
  * précisément le mode de défaillance de ce projet (#273/#274/#276).
  */
 
-import type { Action, Resource, Role } from "@brasso/core";
+import type { Action, Resource } from "@brasso/core";
 
 /**
- * Libellés des rôles. `caisse` s'affiche « **Trésorier / Caisse** » (§9.2,
- * tranché le 2026-07-18) : le brief nomme le profil « trésorier », le code et la
- * base portent la clé `caisse`. Seul l'affichage change — **`Role.key` reste
- * `caisse`**, aucune migration, aucun impact RBAC. Les trois autres reprennent
- * le `label` du seed (`packages/db/seed/data/settings.ts`).
+ * Libellés des rôles — **réexportés** depuis `@/lib/roles`, qui en est la source
+ * unique depuis M10-09 : le badge de l'utilisateur actif les affiche lui aussi,
+ * et deux tables auraient divergé au premier ajout. C'est là que vit le libellé
+ * « Trésorier / Caisse » et l'explication de pourquoi la clé, elle, ne bouge pas.
  */
-export const ROLE_LABELS: Record<Role, string> = {
-  admin: "Administrateur",
-  brasseur: "Brasseur",
-  caisse: "Trésorier / Caisse",
-  rgpd: "Référent RGPD",
-};
+export { ROLE_LABELS } from "@/lib/roles";
 
 /** Libellés des ressources protégées, dans les mots des écrans qu'elles gardent. */
 export const RESOURCE_LABELS: Record<Resource, string> = {

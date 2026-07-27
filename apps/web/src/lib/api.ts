@@ -18,6 +18,7 @@ import type {
   MembershipStatus,
   PreBoilCorrection,
   ProcessStepType,
+  PublicSettings,
   RecipeIngredientInput,
   RecipeStepInput,
   SettingsOptions,
@@ -26,6 +27,8 @@ import type {
   StepTiming,
   StockUnit,
 } from "@brasso/core";
+
+import { notifySessionExpired } from "./sessionExpiry";
 
 const BASE: string = import.meta.env.VITE_API_URL ?? "";
 
@@ -120,6 +123,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body: unknown = isJson ? await res.json() : null;
 
   if (!res.ok) {
+    // Session refusée alors qu'on croyait en avoir une : la coquille en tire le
+    // verrouillage automatique (ADR-13 §4). Les routes `/auth/*` sont exclues —
+    // leur 401 dit « pas connecté » ou « code invalide », pas « session finie ».
+    if (res.status === 401 && !path.startsWith("/auth/")) {
+      notifySessionExpired();
+    }
     const error = (body as ApiErrorBody | null)?.error;
     throw new ApiError(
       res.status,
@@ -131,6 +140,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/**
+ * Niveau de preuve de la session ouverte (ADR-13 §6). Ce n'est pas une donnée
+ * sensible : c'est la nature de la session que le client détient déjà. L'écran
+ * s'en sert pour deux décisions — proposer ou non la pose d'un PIN (qui exige
+ * une session par mot de passe) et signaler qu'une session PIN se referme sur
+ * inactivité.
+ */
+export type AuthMethod = "PASSWORD" | "PIN";
+
+/** Session courante telle que servie par `/auth/me` et les routes d'ouverture. */
+export interface AuthSession {
+  user: User;
+  authMethod: AuthMethod;
+}
+
 export const authApi = {
   login: (email: string, password: string): Promise<User> =>
     request<{ user: User }>("/auth/login", {
@@ -138,9 +162,52 @@ export const authApi = {
       body: JSON.stringify({ email, password }),
     }).then((r) => r.user),
 
-  me: (): Promise<User> => request<{ user: User }>("/auth/me").then((r) => r.user),
+  me: (): Promise<AuthSession> => request<AuthSession>("/auth/me"),
 
   logout: (): Promise<{ ok: true }> => request<{ ok: true }>("/auth/logout", { method: "POST" }),
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Bascule d'utilisateur par PIN (M10-06 api / M10-09 web, ADR-13). Trois routes
+// non authentifiées — elles s'exécutent avant qu'une session existe — et un
+// vocabulaire d'erreurs volontairement avare : voir `features/auth/messages.ts`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Compte proposé par le sélecteur (ADR-13 §4). **Nom d'affichage seul** : ni
+ * rôle, ni courriel, ni état de verrouillage. Un compte sans PIN n'y figure pas
+ * — il se connecte par mot de passe.
+ */
+export interface PinSelectorUser {
+  id: string;
+  displayName: string;
+}
+
+/** Corps du renouvellement imposé : l'identifiant présenté + le nouveau code. */
+export type PinRenewalInput =
+  | { userId: string; pin: string; newPin: string }
+  | { email: string; password: string; newPin: string };
+
+export const pinApi = {
+  /** Comptes porteurs d'un PIN, pour le sélecteur de relève de poste. */
+  selectorUsers: (): Promise<PinSelectorUser[]> =>
+    request<{ users: PinSelectorUser[] }>("/auth/pin/users").then((r) => r.users),
+
+  /** Bascule. 401 `INVALID_PIN`, 429 `PIN_LOCKED`, 409 `PIN_RENEWAL_REQUIRED`. */
+  switch: (userId: string, pin: string): Promise<AuthSession> =>
+    request<AuthSession>("/auth/pin/switch", {
+      method: "POST",
+      body: JSON.stringify({ userId, pin }),
+    }),
+
+  /**
+   * Renouvellement imposé — **seule** voie qui ouvre une session pour un compte
+   * porteur du marqueur (ADR-13 §5). L'identifiant est re-présenté ici : le
+   * serveur ne délivre aucun jeton intermédiaire, donc aucun chemin ne saute
+   * l'écran de renouvellement.
+   */
+  renew: (input: PinRenewalInput): Promise<AuthSession> =>
+    request<AuthSession>("/auth/pin/renew", { method: "POST", body: JSON.stringify(input) }),
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1807,6 +1874,15 @@ export type SettingsUpdateInput = SettingsUpdate;
 
 export const settingsApi = {
   get: (): Promise<SettingsView> => request<SettingsView>("/api/settings"),
+
+  /**
+   * Identité **publique** — trois champs, servis avant toute authentification
+   * (ADR-12 §2). C'est la source du bandeau et de l'écran de connexion : la
+   * lecture authentifiée exigerait `options:read`, que l'écran de connexion n'a
+   * par construction pas, et un compte sans rôle se verrait refuser son propre
+   * bandeau.
+   */
+  getPublic: (): Promise<PublicSettings> => request<PublicSettings>("/api/settings/public"),
 
   update: (input: SettingsUpdateInput): Promise<SettingsView> =>
     request<SettingsView>("/api/settings", { method: "PATCH", body: JSON.stringify(input) }),

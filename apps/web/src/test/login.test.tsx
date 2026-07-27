@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,8 +89,14 @@ describe("écran de login", () => {
     await user.type(screen.getByLabelText(/mot de passe/i), "correct");
     await user.click(screen.getByRole("button", { name: /se connecter/i }));
 
-    expect(await screen.findByText(/Admin Test/)).toBeInTheDocument();
-    expect(screen.getByText("admin")).toBeInTheDocument(); // badge de rôle
+    // Badge permanent du bandeau (M10-09 §C).
+    expect(await screen.findByLabelText(/^Connecté : Admin Test —/)).toBeInTheDocument();
+    // Carte « Bonjour » du hub : même rôle, affiché par son libellé (§9.2) —
+    // scopée pour ne pas se heurter à la même info portée par le badge.
+    const heading = await screen.findByRole("heading", { name: "Bonjour Admin Test" });
+    const card = heading.parentElement?.parentElement;
+    expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getByText("Administrateur")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /déconnexion/i }));
     expect(await screen.findByRole("heading", { name: /connexion/i })).toBeInTheDocument();

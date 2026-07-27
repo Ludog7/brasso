@@ -11,7 +11,7 @@
 
 import type { SettingsOptions } from "@brasso/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -314,12 +314,16 @@ describe("hub d'accueil — atteignabilité et masquage RBAC", () => {
       useSession.setState({ user: currentUser });
       renderHome();
 
-      expect(
-        await screen.findByRole("heading", { name: "Bonjour Cerise Dupont" }),
-      ).toBeInTheDocument();
+      const heading = await screen.findByRole("heading", { name: "Bonjour Cerise Dupont" });
       expect(screen.getByText("cerise@brasso.test")).toBeInTheDocument();
-      expect(screen.getByText("admin")).toBeInTheDocument();
-      expect(screen.getByText("caisse")).toBeInTheDocument();
+      // Depuis M10-09, les rôles s'affichent par leur libellé et à deux
+      // endroits (badge permanent du bandeau + carte « Bonjour ») : on scope à
+      // la carte, seule concernée par ce cas, plutôt que de contourner la
+      // duplication avec `getAllByText`.
+      const card = heading.parentElement?.parentElement;
+      expect(card).not.toBeNull();
+      expect(within(card as HTMLElement).getByText("Administrateur")).toBeInTheDocument();
+      expect(within(card as HTMLElement).getByText("Trésorier / Caisse")).toBeInTheDocument();
     });
 
     it("un utilisateur sans aucun rôle voit « Aucun rôle attribué » et aucune tuile gardée", async () => {
