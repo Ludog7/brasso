@@ -11,7 +11,7 @@
  * plutôt qu'en tableau scrollé horizontalement.
  */
 
-import { AlertTriangle, ArrowRight, Loader2, LogOut, Plus } from "lucide-react";
+import { AlertTriangle, ArrowRight, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -25,8 +25,8 @@ import {
   STATUS_TONE,
 } from "@/features/batches/labels";
 import { DAY_PHASE_LABELS } from "@/features/day/labels";
-import { useLogout } from "@/hooks/useAuth";
 import type { BatchOverview, BatchStatus } from "@/lib/api";
+import { AppShell } from "@/routes/AppShell";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card, CardContent } from "@/ui/card";
@@ -138,7 +138,6 @@ function BatchRow({ batch }: { batch: BatchOverview }) {
 }
 
 export function BatchesListPage() {
-  const logout = useLogout();
   const [status, setStatus] = useState<BatchStatus | "">("");
   const [scope, setScope] = useState<"all" | "ongoing" | "finished">("ongoing");
 
@@ -149,118 +148,102 @@ export function BatchesListPage() {
   const batches = useBatchesOverview(filters);
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <Link to="/" className="text-lg font-semibold">
-          Brasso
-        </Link>
-        <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
-          {logout.isPending ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-          ) : (
-            <LogOut className="size-5" aria-hidden="true" />
-          )}
-          Déconnexion
+    <AppShell>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold tracking-tight">Brassins</h1>
+        <Button asChild size="lg">
+          <Link to="/recipes">
+            <Plus className="size-5" aria-hidden="true" />
+            Planifier depuis une recette
+          </Link>
         </Button>
-      </header>
+      </div>
 
-      <main className="mx-auto max-w-6xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Brassins</h1>
-          <Button asChild size="lg">
-            <Link to="/recipes">
-              <Plus className="size-5" aria-hidden="true" />
-              Planifier depuis une recette
-            </Link>
-          </Button>
+      <div className="mt-6 flex flex-wrap gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="filter-scope">Affichage</Label>
+          <Select
+            id="filter-scope"
+            value={scope}
+            onChange={(e) => setScope(e.target.value as typeof scope)}
+            className="min-w-52"
+          >
+            <option value="ongoing">En cours</option>
+            <option value="finished">Terminés</option>
+            <option value="all">Tous</option>
+          </Select>
         </div>
-
-        <div className="mt-6 flex flex-wrap gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="filter-scope">Affichage</Label>
-            <Select
-              id="filter-scope"
-              value={scope}
-              onChange={(e) => setScope(e.target.value as typeof scope)}
-              className="min-w-52"
-            >
-              <option value="ongoing">En cours</option>
-              <option value="finished">Terminés</option>
-              <option value="all">Tous</option>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="filter-status">Statut</Label>
-            <Select
-              id="filter-status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value as BatchStatus | "")}
-              className="min-w-52"
-            >
-              <option value="">Tous les statuts</option>
-              {STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {STATUS_LABELS[value]}
-                </option>
-              ))}
-            </Select>
-          </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="filter-status">Statut</Label>
+          <Select
+            id="filter-status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as BatchStatus | "")}
+            className="min-w-52"
+          >
+            <option value="">Tous les statuts</option>
+            {STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {STATUS_LABELS[value]}
+              </option>
+            ))}
+          </Select>
         </div>
+      </div>
 
-        <div className="mt-6">
-          {batches.isPending ? (
-            // Squelette plutôt qu'un spinner nu : la page garde sa forme, on ne
-            // regarde pas un écran vide en attendant (§4).
-            <ul aria-busy="true" aria-label="Chargement des brassins" className="grid gap-4">
-              {[0, 1, 2].map((i) => (
-                <li key={i}>
-                  <Card>
-                    <CardContent className="flex min-h-12 flex-col gap-3 py-4">
-                      <div className="h-5 w-56 animate-pulse rounded bg-muted" />
-                      <div className="h-4 w-80 animate-pulse rounded bg-muted" />
-                    </CardContent>
-                  </Card>
-                </li>
+      <div className="mt-6">
+        {batches.isPending ? (
+          // Squelette plutôt qu'un spinner nu : la page garde sa forme, on ne
+          // regarde pas un écran vide en attendant (§4).
+          <ul aria-busy="true" aria-label="Chargement des brassins" className="grid gap-4">
+            {[0, 1, 2].map((i) => (
+              <li key={i}>
+                <Card>
+                  <CardContent className="flex min-h-12 flex-col gap-3 py-4">
+                    <div className="h-5 w-56 animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-80 animate-pulse rounded bg-muted" />
+                  </CardContent>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        ) : batches.isError ? (
+          <div className="flex flex-col items-start gap-3 py-12">
+            <p role="alert" className="text-destructive">
+              Impossible de charger les brassins.
+            </p>
+            <Button variant="outline" onClick={() => void batches.refetch()}>
+              Réessayer
+            </Button>
+          </div>
+        ) : batches.data.items.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
+              <p className="text-muted-foreground">
+                {scope === "ongoing"
+                  ? "Aucun brassin en cours."
+                  : "Aucun brassin pour ces critères."}
+              </p>
+              <Button asChild>
+                <Link to="/recipes">Planifier un brassin depuis une recette</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <>
+            <ul className="grid gap-4">
+              {batches.data.items.map((batch) => (
+                <BatchRow key={batch.id} batch={batch} />
               ))}
             </ul>
-          ) : batches.isError ? (
-            <div className="flex flex-col items-start gap-3 py-12">
-              <p role="alert" className="text-destructive">
-                Impossible de charger les brassins.
+            {batches.data.total > batches.data.items.length ? (
+              <p className="mt-4 text-sm text-muted-foreground">
+                {batches.data.items.length} brassins affichés sur {batches.data.total}.
               </p>
-              <Button variant="outline" onClick={() => void batches.refetch()}>
-                Réessayer
-              </Button>
-            </div>
-          ) : batches.data.items.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-                <p className="text-muted-foreground">
-                  {scope === "ongoing"
-                    ? "Aucun brassin en cours."
-                    : "Aucun brassin pour ces critères."}
-                </p>
-                <Button asChild>
-                  <Link to="/recipes">Planifier un brassin depuis une recette</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              <ul className="grid gap-4">
-                {batches.data.items.map((batch) => (
-                  <BatchRow key={batch.id} batch={batch} />
-                ))}
-              </ul>
-              {batches.data.total > batches.data.items.length ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  {batches.data.items.length} brassins affichés sur {batches.data.total}.
-                </p>
-              ) : null}
-            </>
-          )}
-        </div>
-      </main>
-    </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </AppShell>
   );
 }

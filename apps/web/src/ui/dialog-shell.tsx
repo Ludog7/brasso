@@ -11,6 +11,7 @@ export function DialogShell({
   description,
   onClose,
   busy = false,
+  dismissible = true,
   children,
 }: {
   title: string;
@@ -18,8 +19,17 @@ export function DialogShell({
   onClose: () => void;
   /** Empêche la fermeture pendant une requête en cours. */
   busy?: boolean;
+  /**
+   * Modale **sans échappatoire** (M10-09) : ni clic-fond, ni Échap. Distinct de
+   * `busy`, qui décrit une attente passagère — ici, il n'y a rien derrière à
+   * atteindre tant que la modale n'a pas été résolue. Sert à la reprise de
+   * session verrouillée et au renouvellement de code imposé (ADR-13 §5), qu'un
+   * appui sur Échap ne doit pas pouvoir contourner.
+   */
+  dismissible?: boolean;
   children: ReactNode;
 }) {
+  const closable = dismissible && !busy;
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -32,10 +42,10 @@ export function DialogShell({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4"
       onClick={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
+        if (e.target === e.currentTarget && closable) onClose();
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && !busy) onClose();
+        if (e.key === "Escape" && closable) onClose();
       }}
     >
       <div

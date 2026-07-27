@@ -4,8 +4,6 @@ import {
   Coins,
   FileSpreadsheet,
   FlaskConical,
-  Loader2,
-  LogOut,
   MonitorPlay,
   Package,
   ScanBarcode,
@@ -18,7 +16,6 @@ import {
 import { Link } from "react-router-dom";
 
 import { useOpenAlertsCount } from "@/features/alerts/hooks";
-import { useLogout } from "@/hooks/useAuth";
 import {
   canAccessCash,
   canExportAccounting,
@@ -29,13 +26,14 @@ import {
   canViewDisplay,
   canViewOptions,
 } from "@/lib/rbac";
+import { roleLabel } from "@/lib/roles";
+import { AppShell } from "@/routes/AppShell";
 import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/ui/card";
 
 export function HomePage() {
   const user = useSession((s) => s.user);
-  const logout = useLogout();
   // Compteur d'anomalies ouvertes (hook appelé avant tout retour anticipé — règles des hooks).
   const openAlerts = useOpenAlertsCount(user ? canViewAlerts(user.roles) : false);
 
@@ -56,20 +54,8 @@ export function HomePage() {
   const openAlertCount = openAlerts.data ?? 0;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <span className="text-lg font-semibold">Brasso</span>
-        <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
-          {logout.isPending ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-          ) : (
-            <LogOut className="size-5" aria-hidden="true" />
-          )}
-          Déconnexion
-        </Button>
-      </header>
-
-      <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+    <AppShell>
+      <div className="flex flex-col gap-6">
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg" className="self-start">
             <Link to="/recipes">
@@ -186,12 +172,15 @@ export function HomePage() {
             <span className="text-sm text-muted-foreground">Rôles</span>
             <div className="flex flex-wrap gap-2">
               {user.roles.length > 0 ? (
+                // Libellés, comme le badge du bandeau (M10-09) : afficher la clé
+                // brute ici et « Trésorier / Caisse » deux centimètres plus haut
+                // ferait douter de ce que porte réellement la session.
                 user.roles.map((role) => (
                   <span
                     key={role}
                     className="rounded-md bg-primary/15 px-3 py-1 text-sm font-medium text-foreground"
                   >
-                    {role}
+                    {roleLabel(role)}
                   </span>
                 ))
               ) : (
@@ -200,7 +189,7 @@ export function HomePage() {
             </div>
           </CardContent>
         </Card>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

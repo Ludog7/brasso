@@ -6,6 +6,10 @@ import { usePlanBatch } from "@/features/batches/hooks";
 import { computePlanPreview, plannedReservations } from "@/features/batches/planning";
 import { useEquipmentProfiles } from "@/features/equipment/hooks";
 import { useRecipe } from "@/features/recipes/hooks";
+import { BrandIdentity } from "@/features/shell/BrandIdentity";
+import { SwitchUserButton } from "@/features/shell/SwitchUserButton";
+import { UserBadge } from "@/features/shell/UserBadge";
+import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
 import { Callout } from "@/ui/callout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -17,6 +21,7 @@ const vol = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 export function PlanBatchPage() {
   const { recipeId = "" } = useParams();
   const navigate = useNavigate();
+  const user = useSession((s) => s.user);
   const recipe = useRecipe(recipeId);
   const profiles = useEquipmentProfiles({ active: true });
   const plan = usePlanBatch();
@@ -87,13 +92,16 @@ export function PlanBatchPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="flex items-center gap-3 border-b border-border px-6 py-4">
+      <header className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-4">
         <Button asChild variant="ghost" size="icon">
           <Link to={`/recipes/${data.id}`} aria-label="Retour à la recette">
             <ArrowLeft className="size-5" aria-hidden="true" />
           </Link>
         </Button>
-        <span className="text-lg font-semibold">Planifier un batch</span>
+        <BrandIdentity compact />
+        <span className="flex-1 truncate text-lg font-semibold">Planifier un batch</span>
+        {user ? <UserBadge user={user} compact /> : null}
+        {user ? <SwitchUserButton compact /> : null}
       </header>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">

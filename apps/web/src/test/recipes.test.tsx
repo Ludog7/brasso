@@ -225,6 +225,29 @@ describe("écran recettes — chargement / erreur (M10-07, plan de test point G)
   });
 });
 
+// M10-09 §A/B/C — la liste et la création ont perdu leur en-tête dupliqué au
+// profit du bandeau unifié dans cette session ; aucun test au-delà de /stock
+// et du Jour J (shell-header.test.tsx) ne couvrait cette migration précise.
+describe("bandeau (M10-09) — identité et badge sur les écrans recettes", () => {
+  it("identité et badge affichés sur la liste (/recipes)", async () => {
+    installFetch();
+    renderApp(["/recipes"]);
+
+    await screen.findByRole("heading", { name: "Recettes" });
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+
+  it("identité et badge affichés sur la création (/recipes/new)", async () => {
+    installFetch();
+    renderApp(["/recipes/new"]);
+
+    await screen.findByLabelText(/type de boisson/i);
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});
+
 describe("création d'une recette", () => {
   it("type ginger beer → POST moteur ALT_FERMENTED puis ouverture de l'éditeur", async () => {
     installFetch();

@@ -200,3 +200,38 @@ describe("désactivation d'un profil", () => {
     expect(post).toBeTruthy();
   });
 });
+
+// M10-09 §A/B/C — ces trois écrans (liste, création, modification) ont perdu
+// leur en-tête dupliqué au profit du bandeau unifié dans cette session : la
+// migration elle-même n'était couverte par aucun test au-delà de /stock et du
+// Jour J (shell-header.test.tsx). On prouve ici que chacun porte bien
+// l'identité et le badge, pas seulement que la fonctionnalité métier marche.
+describe("bandeau (M10-09) — identité et badge sur les écrans équipement", () => {
+  it("identité et badge affichés sur la liste (/equipment)", async () => {
+    installFetch();
+    renderApp(["/equipment"]);
+
+    await screen.findByRole("heading", { name: "Équipement" });
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+
+  it("identité et badge affichés sur la création (/equipment/new)", async () => {
+    installFetch();
+    renderApp(["/equipment/new"]);
+
+    await screen.findByLabelText(/nom du profil/i);
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+
+  it("identité et badge affichés sur la modification (/equipment/:id/edit)", async () => {
+    profiles.push(makeProfile({ name: "Cuve 50L" }));
+    installFetch();
+    renderApp(["/equipment/eq1/edit"]);
+
+    expect(await screen.findByLabelText(/nom du profil/i)).toHaveValue("Cuve 50L");
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});

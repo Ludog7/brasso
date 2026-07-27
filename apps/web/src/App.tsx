@@ -2,8 +2,10 @@ import { Loader2 } from "lucide-react";
 import { lazy, type ReactNode, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { useBootstrapSession } from "@/hooks/useAuth";
+import { SwitchUserDialog } from "@/features/auth/SwitchUserDialog";
+import { useBootstrapSession, useSessionLockWatcher } from "@/hooks/useAuth";
 import { RequireAuth } from "@/routes/RequireAuth";
+import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
 
 // Code-splitting par route (M8-07) : le bundle initial ne porte que le socle
@@ -108,6 +110,12 @@ function RouteFallback() {
 
 export function App() {
   const bootstrap = useBootstrapSession();
+  const user = useSession((s) => s.user);
+  const locked = useSession((s) => s.locked);
+  const unlock = useSession((s) => s.unlock);
+  // Verrouillage automatique (ADR-13 §4) : le serveur referme une session PIN
+  // après 10 min d'inactivité ; on le constate au premier 401 hors `/auth/*`.
+  useSessionLockWatcher();
 
   if (bootstrap.isPending) {
     return (
@@ -130,37 +138,43 @@ export function App() {
   }
 
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route element={<RequireAuth />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/recipes" element={<RecipesListPage />} />
-          <Route path="/recipes/new" element={<NewRecipePage />} />
-          <Route path="/recipes/:id" element={<RecipeDetailPage />} />
-          <Route path="/recipes/:id/edit" element={<RecipeEditorPage />} />
-          <Route path="/equipment" element={<EquipmentListPage />} />
-          <Route path="/stock" element={<StockPage />} />
-          <Route path="/calculators" element={<CalculatorsPage />} />
-          <Route path="/members" element={<MembersPage />} />
-          <Route path="/cash" element={<CashPage />} />
-          <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/exports" element={<ExportsPage />} />
-          <Route path="/display" element={<DisplayConfigPage />} />
-          <Route path="/display/screen/:id" element={<DisplayScreenPage />} />
-          <Route path="/audit" element={<AuditPage />} />
-          <Route path="/options" element={<OptionsPage />} />
-          <Route path="/contributions" element={<ContributionsPage />} />
-          <Route path="/equipment/new" element={<NewEquipmentPage />} />
-          <Route path="/equipment/:id/edit" element={<EditEquipmentPage />} />
-          <Route path="/batches" element={<BatchesListPage />} />
-          <Route path="/batches/new/:recipeId" element={<PlanBatchPage />} />
-          <Route path="/batches/:id" element={<BatchDetailPage />} />
-          <Route path="/batches/:id/packaging" element={<PackagingPage />} />
-          <Route path="/batches/:id/day" element={<DayScreen />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <>
+      {/* Reprise après verrouillage : posée **par-dessus** l'écran en cours, qui
+          reste monté. Rediriger vers la connexion aurait démonté le travail en
+          cours — la « perte de travail silencieuse » que le ticket interdit. */}
+      {locked && user ? <SwitchUserDialog locked onClose={unlock} /> : null}
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/recipes" element={<RecipesListPage />} />
+            <Route path="/recipes/new" element={<NewRecipePage />} />
+            <Route path="/recipes/:id" element={<RecipeDetailPage />} />
+            <Route path="/recipes/:id/edit" element={<RecipeEditorPage />} />
+            <Route path="/equipment" element={<EquipmentListPage />} />
+            <Route path="/stock" element={<StockPage />} />
+            <Route path="/calculators" element={<CalculatorsPage />} />
+            <Route path="/members" element={<MembersPage />} />
+            <Route path="/cash" element={<CashPage />} />
+            <Route path="/alerts" element={<AlertsPage />} />
+            <Route path="/exports" element={<ExportsPage />} />
+            <Route path="/display" element={<DisplayConfigPage />} />
+            <Route path="/display/screen/:id" element={<DisplayScreenPage />} />
+            <Route path="/audit" element={<AuditPage />} />
+            <Route path="/options" element={<OptionsPage />} />
+            <Route path="/contributions" element={<ContributionsPage />} />
+            <Route path="/equipment/new" element={<NewEquipmentPage />} />
+            <Route path="/equipment/:id/edit" element={<EditEquipmentPage />} />
+            <Route path="/batches" element={<BatchesListPage />} />
+            <Route path="/batches/new/:recipeId" element={<PlanBatchPage />} />
+            <Route path="/batches/:id" element={<BatchDetailPage />} />
+            <Route path="/batches/:id/packaging" element={<PackagingPage />} />
+            <Route path="/batches/:id/day" element={<DayScreen />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </>
   );
 }

@@ -103,6 +103,19 @@ afterEach(() => {
   useSession.setState({ user: null });
 });
 
+// M10-09 §A/B/C — cet écran a perdu son en-tête dupliqué au profit du bandeau
+// unifié dans cette session ; aucun test au-delà de /stock et du Jour J
+// (shell-header.test.tsx) ne couvrait cette migration précise.
+describe("bandeau (M10-09) — identité et badge sur la liste des brassins", () => {
+  it("identité et badge affichés sur /batches", async () => {
+    renderApp();
+
+    await screen.findByRole("heading", { name: "Brassins" });
+    expect(await screen.findByText("Brasso")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/^Connecté : Brasseur Test —/)).toBeInTheDocument();
+  });
+});
+
 describe("vue « Brassins » (M9-10)", () => {
   it("liste les brassins avec statut, étape courante et prochaine échéance", async () => {
     renderApp();

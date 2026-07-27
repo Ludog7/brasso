@@ -6,7 +6,7 @@
 
 import type { PreBoilCorrection } from "@brasso/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { batchKeys } from "@/features/batches/hooks";
 import { applyOptimistic, dayQueueKeys, toWireEvent } from "@/features/day/offline/optimistic";
@@ -213,23 +213,12 @@ export function useDayEvent(batchId: string) {
   });
 }
 
-function subscribeOnline(onChange: () => void): () => void {
-  window.addEventListener("online", onChange);
-  window.addEventListener("offline", onChange);
-  return () => {
-    window.removeEventListener("online", onChange);
-    window.removeEventListener("offline", onChange);
-  };
-}
-
-/** État de connexion (`navigator.onLine` + events `online`/`offline`) — indicateur atelier. */
-export function useOnlineStatus(): boolean {
-  return useSyncExternalStore(
-    subscribeOnline,
-    () => navigator.onLine,
-    () => true,
-  );
-}
+/**
+ * État de connexion — **remonté dans `@/hooks/useOnlineStatus`** en M10-09, où
+ * le bandeau global en a besoin. Ré-exporté ici pour ne pas toucher les
+ * appelants du Jour J, qui l'importent depuis ce module depuis M4-08.
+ */
+export { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 /**
  * Horloge locale qui bat à intervalle (défaut 1 s) pour animer le compte à rebours

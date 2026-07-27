@@ -11,7 +11,11 @@ import { fermentationPlanFromSnapshot } from "@/features/batches/planning";
 import { StatusActions } from "@/features/batches/StatusActions";
 import { StockDeductionPanel } from "@/features/batches/StockDeductionPanel";
 import { useEquipmentProfile } from "@/features/equipment/hooks";
+import { BrandIdentity } from "@/features/shell/BrandIdentity";
+import { SwitchUserButton } from "@/features/shell/SwitchUserButton";
+import { UserBadge } from "@/features/shell/UserBadge";
 import type { BatchDetail, StockWarning } from "@/lib/api";
+import { useSession } from "@/stores/session";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Callout } from "@/ui/callout";
@@ -60,6 +64,7 @@ export function BatchDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const user = useSession((s) => s.user);
   const batch = useBatch(id);
   const equipment = useEquipmentProfile(batch.data?.equipmentProfileId ?? undefined);
 
@@ -105,6 +110,7 @@ export function BatchDetailPage() {
             <ArrowLeft className="size-5" aria-hidden="true" />
           </Link>
         </Button>
+        <BrandIdentity compact />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-lg font-semibold">Batch nº {data.batchNumber}</h1>
           <Badge tone={STATUS_TONE[data.status]}>{STATUS_LABELS[data.status]}</Badge>
@@ -131,6 +137,8 @@ export function BatchDetailPage() {
             <Link to={`/batches/${data.id}/packaging`}>Mise en condition</Link>
           </Button>
         ) : null}
+        {user ? <UserBadge user={user} compact /> : null}
+        {user ? <SwitchUserButton compact /> : null}
       </header>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">

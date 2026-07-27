@@ -15,7 +15,11 @@ import { ConditioningPanel } from "@/features/batches/ConditioningPanel";
 import { useBatch } from "@/features/batches/hooks";
 import { STATUS_LABELS, STATUS_TONE } from "@/features/batches/labels";
 import { PackagingForm, PackagingSummary } from "@/features/batches/PackagingForm";
+import { BrandIdentity } from "@/features/shell/BrandIdentity";
+import { SwitchUserButton } from "@/features/shell/SwitchUserButton";
+import { UserBadge } from "@/features/shell/UserBadge";
 import type { BatchStatus, PackagingRecordResult } from "@/lib/api";
+import { useSession } from "@/stores/session";
 import { Badge } from "@/ui/badge";
 import { Button } from "@/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/ui/card";
@@ -25,6 +29,7 @@ const PACKAGEABLE: BatchStatus[] = ["EN_FERMENTATION", "EN_CONDITIONNEMENT"];
 
 export function PackagingPage() {
   const { id = "" } = useParams();
+  const user = useSession((s) => s.user);
   const batch = useBatch(id);
   /**
    * Conditionnement qui vient d'être écrit. Détenu ici parce que l'écriture fait
@@ -60,16 +65,19 @@ export function PackagingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-6">
+      <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-4 sm:px-6">
         <Button asChild variant="ghost" size="icon">
           <Link to={`/batches/${id}`} aria-label="Retour au brassin">
             <ArrowLeft className="size-5" aria-hidden="true" />
           </Link>
         </Button>
-        <div className="flex flex-wrap items-center gap-2">
+        <BrandIdentity compact />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <h1 className="text-lg font-semibold">Conditionnement — Brassin nº {data.batchNumber}</h1>
           <Badge tone={STATUS_TONE[data.status]}>{STATUS_LABELS[data.status]}</Badge>
         </div>
+        {user ? <UserBadge user={user} compact /> : null}
+        {user ? <SwitchUserButton compact /> : null}
       </header>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
