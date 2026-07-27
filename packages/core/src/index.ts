@@ -80,3 +80,7 @@ export * from "./auth/index.js";
 
 // Validation pure du fichier de logo — type lu dans les octets, filtre SVG (M10-13, §9.2 Q8).
 export * from "./media/index.js";
+
+// Matrice RBAC §3.5 (ADR-10/ADR-12) — descendue ici en M10-08 pour que l'API
+// l'**applique** et que l'écran d'options la **restitue** depuis la même source.
+export * from "./rbac/index.js";

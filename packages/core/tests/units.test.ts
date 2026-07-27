@@ -9,6 +9,7 @@ import {
   cToF,
   DEFAULT_EFFICIENCY,
   DEFAULT_MASH_RATIO,
+  degToMicroDeg,
   ebcToLovibond,
   ebcToSrm,
   eurosToCents,
@@ -28,6 +29,8 @@ import {
   lToGal,
   MASH_HEAT_RATIO,
   mgToG,
+  MICRO_DEG_PER_DEG,
+  microDegToDeg,
   platoToBrix,
   platoToSg,
   points,
@@ -186,5 +189,42 @@ describe("monnaie (centimes ↔ euros)", () => {
   it("formatCentsToEuros rejette un montant non fini", () => {
     expect(() => formatCentsToEuros(Number.NaN)).toThrow(RangeError);
     expect(() => formatCentsToEuros(Number.POSITIVE_INFINITY)).toThrow(RangeError);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Coordonnées géographiques (micro-degré entier, M10-04/M10-08). Cas B1-B4 du
+// plan de test — hors domaine brassicole (donc absents de FORMULES-BRASSICOLES.md),
+// mais soumis à la même règle : toute conversion vit dans units.ts.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("coordonnées géographiques (micro-degré entier)", () => {
+  it("MICRO_DEG_PER_DEG vaut 1 000 000", () => {
+    expect(MICRO_DEG_PER_DEG).toBe(1_000_000);
+  });
+
+  it("microDegToDeg : micro-degrés entiers → degrés décimaux", () => {
+    expect(microDegToDeg(48_856_600)).toBe(48.8566);
+  });
+
+  it("degToMicroDeg : degrés décimaux → micro-degrés entiers (arrondi exact)", () => {
+    expect(degToMicroDeg(48.8566)).toBe(48_856_600);
+    expect(Number.isInteger(degToMicroDeg(48.8566))).toBe(true);
+  });
+
+  it("l'arrondi est nécessaire : certaines coordonnées à 6 décimales produisent un produit brut non entier en IEEE 754", () => {
+    // Sur ce runtime, 48.8566 × 1e6 tombe exactement sur un entier (vérifié :
+    // ce n'est donc pas l'exemple qui illustre le mieux le besoin de
+    // `Math.round`) ; le phénomène décrit par le commentaire de `units.ts` est
+    // réel mais se manifeste sur d'autres coordonnées à 6 décimales, par ex. :
+    const raw = 32.333583 * MICRO_DEG_PER_DEG;
+    expect(Number.isInteger(raw)).toBe(false);
+    expect(degToMicroDeg(32.333583)).toBe(32_333_583);
+  });
+
+  it("valeur négative et aller-retour", () => {
+    expect(degToMicroDeg(-0.5)).toBe(-500_000);
+    expect(microDegToDeg(-500_000)).toBe(-0.5);
+    expect(microDegToDeg(degToMicroDeg(-0.5))).toBe(-0.5);
   });
 });

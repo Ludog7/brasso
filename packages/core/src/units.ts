@@ -250,6 +250,40 @@ export function eurosToCents(euros: number): number {
   return Math.round(euros * 100);
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Coordonnées géographiques (unité interne : micro-degré entier)
+//
+// Hors domaine brassicole — donc absent de `FORMULES-BRASSICOLES.md` — mais ici
+// quand même : la règle « **toutes** les conversions du monorepo vivent dans ce
+// fichier » (CLAUDE.md) ne souffre pas d'exception, sans quoi la première
+// conversion écrite ailleurs légitime la suivante. L'unité interne est le
+// micro-degré **entier** (M10-04) : elle évite de stocker un flottant en base
+// et donne ~11 cm de résolution, très au-delà du besoin (situer une brasserie
+// pour l'appel météo).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Micro-degrés par degré : `48.8566° = 48 856 600 µ°`. */
+export const MICRO_DEG_PER_DEG = 1_000_000;
+
+/** Micro-degrés entiers → degrés décimaux (affichage / saisie). */
+export function microDegToDeg(microDeg: number): number {
+  return microDeg / MICRO_DEG_PER_DEG;
+}
+
+/**
+ * Degrés décimaux → micro-degrés **entiers** (unité de stockage).
+ *
+ * L'arrondi est indispensable : le produit n'est pas toujours entier en IEEE 754
+ * — `32.333583 × 1e6` vaut `32333582.999999996` — alors que l'entier est exigé
+ * aussi bien par le schéma Zod que par la colonne. Sans lui, une saisie
+ * parfaitement valide serait refusée en 400. Toutes les coordonnées ne tombent
+ * pas dans ce cas (`48.8566 × 1e6` est exact), ce qui est précisément ce qui
+ * rend le défaut pénible : il ne se manifeste que sur certaines saisies.
+ */
+export function degToMicroDeg(deg: number): number {
+  return Math.round(deg * MICRO_DEG_PER_DEG);
+}
+
 /**
  * Centimes → chaîne euros **déterministe** et indépendante de la locale (séparateur
  * décimal `.`, deux décimales) — encodage stable pour les exports CSV compta (M7-07).

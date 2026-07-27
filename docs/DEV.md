@@ -40,7 +40,8 @@ Détail complet : `SPEC-ORCHESTRATION.md` §1.
 ```
 apps/
   api/   Fastify. src/modules/<domaine>/ = { routes, service, repository, schema }.ts
-         src/plugins/ (auth, config, errorHandler, rbac) · src/rbac/matrix.ts (RBAC deny-by-default)
+         src/plugins/ (auth, config, errorHandler, rbac) · src/rbac/matrix.ts (ré-export de la
+         matrice de `core` — RBAC deny-by-default)
          17 modules — `ls apps/api/src/modules/` fait foi, la liste ci-dessous oriente :
            socle      auth · health · settings (options/identité) · audit (journal append-only)
            brassin    recipes · batches (+ Jour J, cycle) · equipment · referentials
@@ -54,7 +55,7 @@ packages/
   core/  Métier PUR (ADR-03). `ls packages/core/src/` fait foi : units.ts · formulas/ · engines/
          schemas/ (Zod) · stateMachine/ (Jour J) · batchCycle/ (jalons, calendrier) · stock/
          members/ · hub/ (caisse) · calculators/ · reference/ · equipment/ · water/
-         beerxml/ · interchange/
+         beerxml/ · interchange/ · auth/ (politique du PIN) · media/ (logo) · rbac/ (matrice §3.5)
   db/    Prisma. prisma/schema.prisma · prisma/migrations/ · seed/ · scripts db:*
 docs/    Specs, ADR (adr/), issues/M*/, patterns/, ce fichier
 ```
@@ -182,7 +183,11 @@ déroulée en fin de run — pas après chaque retouche.
   `buildDayPlan(snapshot, equipment)` → `DayPlan` → `initDayState` →
   `transition(state, event)` **pur, serveur autoritaire** (ADR-08) →
   `phaseToDayPhase` pour la persistance (`DayPhase` Prisma).
-- **RBAC deny-by-default** : matrice (ressource, action) dans `apps/api/src/rbac/matrix.ts`.
+- **RBAC deny-by-default** : matrice (ressource, action) dans
+  `packages/core/src/rbac/matrix.ts` depuis M10-08 — `apps/api/src/rbac/matrix.ts`
+  n'en est plus qu'un ré-export. Elle a migré dans `core` parce que le volet
+  Options la **restitue** à l'écran (ADR-12) : l'API l'applique, le web l'affiche,
+  et les deux lisent la même table. L'**autorité** reste l'API.
 - **Front perf & PWA offline (M8-07)** : les pages sont **chargées à la demande**
   (`App.tsx` = `React.lazy` + `<Suspense>`, un chunk par route). Le bundle initial
   se limite au socle (vendor React + router + query + shell ≈ **252 kB / ~81 kB

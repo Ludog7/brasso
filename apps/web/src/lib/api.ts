@@ -20,6 +20,9 @@ import type {
   ProcessStepType,
   RecipeIngredientInput,
   RecipeStepInput,
+  SettingsOptions,
+  SettingsServices,
+  SettingsUpdate,
   StepTiming,
   StockUnit,
 } from "@brasso/core";
@@ -1777,4 +1780,78 @@ export const displayApi = {
    */
   render: (screenId: string): Promise<ScreenRender> =>
     request<ScreenRender>(`/api/display/screens/${screenId}/render`),
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Options générales (M10-05 api / M10-08 web). Ressource RBAC `options` (ADR-12) :
+// `read` pour les 4 rôles, écriture pour le seul `admin`. Les formes viennent de
+// `@brasso/core` (ADR-04) : l'écran applique **les mêmes** bornes que la route.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Réponse de `GET /api/settings`.
+ *
+ * `services` est déclaré **optionnel** alors que l'API le sert toujours : c'est
+ * la traduction en types de l'exigence offline-first « un service injoignable ne
+ * bloque aucun rendu ». Le jour où l'état d'un service ne peut pas être établi,
+ * l'écran doit afficher « indisponible » et rester utilisable — pas se rendre à
+ * moitié sur un accès à `undefined`. Le typage force à traiter ce cas.
+ */
+export interface SettingsView {
+  options: SettingsOptions;
+  services?: SettingsServices;
+}
+
+/** Corps de `PATCH /api/settings` : partiel, `null` = effacé, absent = inchangé. */
+export type SettingsUpdateInput = SettingsUpdate;
+
+export const settingsApi = {
+  get: (): Promise<SettingsView> => request<SettingsView>("/api/settings"),
+
+  update: (input: SettingsUpdateInput): Promise<SettingsView> =>
+    request<SettingsView>("/api/settings", { method: "PATCH", body: JSON.stringify(input) }),
+
+  /**
+   * Dépôt du fichier de logo (M10-13) — `multipart/form-data`.
+   *
+   * Écrit à la main plutôt que via `request` : celui-ci impose
+   * `content-type: application/json`, et un multipart sans **frontière** générée
+   * par le navigateur est illisible côté serveur. On laisse donc `fetch` poser
+   * l'en-tête lui-même — ne pas le fixer ici est le geste utile.
+   */
+  uploadLogo: async (file: File): Promise<SettingsView> => {
+    const form = new FormData();
+    form.append("file", file);
+
+    let res: Response;
+    try {
+      res = await fetch(`${BASE}/api/settings/logo`, {
+        method: "POST",
+        credentials: "include",
+        body: form,
+      });
+    } catch {
+      throw new ApiError(0, "NETWORK", "Impossible de joindre le serveur");
+    }
+    const body = (await res.json().catch(() => null)) as unknown;
+    if (!res.ok) {
+      const error = (body as ApiErrorBody | null)?.error;
+      throw new ApiError(
+        res.status,
+        error?.code ?? "ERROR",
+        error?.message ?? res.statusText,
+        error?.details,
+      );
+    }
+    return body as SettingsView;
+  },
+
+  /**
+   * URL de service du média (route publique). `logoPath` est passé en paramètre
+   * de version : le chemin change à chaque dépôt (identifiant opaque fabriqué
+   * par le serveur), ce qui suffit à écarter une image mise en cache par le
+   * navigateur sans toucher aux en-têtes.
+   */
+  logoUrl: (logoPath: string): string =>
+    `${BASE}/api/settings/logo?v=${encodeURIComponent(logoPath)}`,
 };
