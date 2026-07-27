@@ -9,6 +9,7 @@
  * (source de vérité), jamais déduite de mémoire.
  */
 
+import type { SettingsOptions } from "@brasso/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -21,6 +22,7 @@ import type {
   ExternalTransaction,
   IntegrationAlert,
   Member,
+  SettingsView,
   SkuMapping,
   User,
 } from "@/lib/api";
@@ -60,6 +62,21 @@ function buildAlert(over: Partial<IntegrationAlert> = {}): IntegrationAlert {
 }
 
 const EMPTY_OVERVIEW: BatchOverviewPage = { items: [], total: 0, limit: 25, offset: 0 };
+
+/** Vue minimale de `/api/settings` (M10-08) — pour la tuile Options, atteignable par les 4 rôles. */
+const EMPTY_SETTINGS_OPTIONS: SettingsOptions = {
+  assoName: null,
+  logoPath: null,
+  brandColor: null,
+  weatherEnabled: false,
+  weatherLatitudeMicroDeg: null,
+  weatherLongitudeMicroDeg: null,
+  defaultDisplayTemplate: "CARDS",
+};
+const EMPTY_SETTINGS_VIEW: SettingsView = {
+  options: EMPTY_SETTINGS_OPTIONS,
+  services: { email: { configured: false } },
+};
 
 let currentUser: User;
 let openAlerts: IntegrationAlert[];
@@ -101,6 +118,9 @@ function installFetch() {
       }
       if (path.endsWith("/api/transactions") && method === "GET") {
         return Promise.resolve(json(200, { transactions: [] as ExternalTransaction[] }));
+      }
+      if (path.endsWith("/api/settings") && method === "GET") {
+        return Promise.resolve(json(200, EMPTY_SETTINGS_VIEW));
       }
       return Promise.resolve(json(404, { error: { code: "NOT_FOUND", message: "introuvable" } }));
     }),
@@ -317,9 +337,34 @@ describe("hub d'accueil — atteignabilité et masquage RBAC", () => {
         "Exports",
         "Cotisations",
         "Audit",
+        "Options",
       ]) {
         expect(screen.queryByRole("link", { name: label })).not.toBeInTheDocument();
       }
+    });
+  });
+
+  describe("F. tuile Options (M10-08, ADR-12 — visible aux 4 rôles, contrairement aux tuiles de B)", () => {
+    for (const role of ["admin", "brasseur", "caisse", "rgpd"] as const) {
+      it(`${role} : voit la tuile Options avec href /options`, async () => {
+        currentUser = buildUser([role]);
+        useSession.setState({ user: currentUser });
+        renderHome();
+        await homeReady();
+
+        expect(screen.getByRole("link", { name: "Options" })).toHaveAttribute("href", "/options");
+      });
+    }
+
+    it("clic sur Options mène réellement à /options (titre « Options générales »), pas au repli * → /", async () => {
+      renderHome();
+      await homeReady();
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("link", { name: "Options" }));
+
+      expect(await screen.findByRole("heading", { name: "Options générales" })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: /^Bonjour/ })).not.toBeInTheDocument();
     });
   });
 });

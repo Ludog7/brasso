@@ -67,6 +67,9 @@ const DisplayScreenPage = lazy(() =>
 const AuditPage = lazy(() =>
   import("@/routes/audit/AuditPage").then((m) => ({ default: m.AuditPage })),
 );
+const OptionsPage = lazy(() =>
+  import("@/routes/options/OptionsPage").then((m) => ({ default: m.OptionsPage })),
+);
 // Vue « Brassins » (M9-10) — chargée à la demande comme les autres routes, pour
 // ne pas alourdir le socle initial (budget de chunk surveillé, cf. DEV.md).
 const BatchesListPage = lazy(() =>
@@ -146,6 +149,7 @@ export function App() {
           <Route path="/display" element={<DisplayConfigPage />} />
           <Route path="/display/screen/:id" element={<DisplayScreenPage />} />
           <Route path="/audit" element={<AuditPage />} />
+          <Route path="/options" element={<OptionsPage />} />
           <Route path="/contributions" element={<ContributionsPage />} />
           <Route path="/equipment/new" element={<NewEquipmentPage />} />
           <Route path="/equipment/:id/edit" element={<EditEquipmentPage />} />

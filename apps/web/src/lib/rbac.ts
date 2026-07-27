@@ -2,7 +2,18 @@
  * Gardes RBAC **côté UI** (masquage), miroir de la matrice §3.5. L'API reste
  * l'autorité (deny-by-default) : ces helpers ne font que cacher les entrées et
  * actions qu'un rôle ne peut de toute façon pas exécuter.
+ *
+ * Deux familles cohabitent, et la différence est intentionnelle :
+ * - les gardes **historiques** (ci-dessous) énumèrent des rôles à la main. Elles
+ *   décrivent une politique d'**écran** qui ne se lit pas dans une seule cellule
+ *   (« l'espace caisse » = `transactions:read`, mais masqué à `rgpd`) ;
+ * - les gardes **dérivées** (fin de fichier) interrogent la matrice de
+ *   `@brasso/core` directement, depuis M10-08 qui l'y a fait descendre. Quand la
+ *   garde d'écran *est* la cellule, la recopier n'apporterait qu'une occasion de
+ *   diverger le jour d'un ADR d'extension.
  */
+
+import { can } from "@brasso/core";
 
 /** Gestion du fichier membres (§3.5) : réservée à `admin` et `rgpd`. */
 export function canManageMembers(roles: readonly string[]): boolean {
@@ -92,4 +103,24 @@ export function canAdminDisplay(roles: readonly string[]): boolean {
  */
 export function canReconcile(roles: readonly string[]): boolean {
   return roles.includes("admin") || roles.includes("rgpd");
+}
+
+/**
+ * Consultation du volet « Options générales » (ADR-12, `options:read`) : les
+ * **quatre** rôles. Un compte sans rôle reste dehors — deny-by-default.
+ */
+export function canViewOptions(roles: readonly string[]): boolean {
+  return can(roles, "options", "read");
+}
+
+/**
+ * Modification des options générales (ADR-12, `options:update`) : `admin` seul.
+ *
+ * Ce que la garde produit à l'écran est une **absence**, pas une désactivation :
+ * un champ grisé ou un bouton inerte laisse croire à une permission manquante et
+ * promet une édition qui ne viendra pas (§B du ticket). Les trois autres rôles
+ * lisent les valeurs, ils ne voient aucun formulaire.
+ */
+export function canEditOptions(roles: readonly string[]): boolean {
+  return can(roles, "options", "update");
 }

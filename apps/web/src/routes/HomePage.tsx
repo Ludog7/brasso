@@ -10,6 +10,7 @@ import {
   Package,
   ScanBarcode,
   ScrollText,
+  SlidersHorizontal,
   TriangleAlert,
   Users,
   Wrench,
@@ -26,6 +27,7 @@ import {
   canViewAlerts,
   canViewAudit,
   canViewDisplay,
+  canViewOptions,
 } from "@/lib/rbac";
 import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
@@ -48,6 +50,9 @@ export function HomePage() {
   const canAlerts = canViewAlerts(user.roles);
   const canExports = canExportAccounting(user.roles);
   const canDisplay = canViewDisplay(user.roles);
+  // Options générales (M10-08) : lecture pour les 4 rôles (ADR-12), donc visible
+  // dès qu'un rôle connu est porté — et masquée à un compte sans rôle.
+  const canOptions = canViewOptions(user.roles);
   const openAlertCount = openAlerts.data ?? 0;
 
   return (
@@ -159,6 +164,14 @@ export function HomePage() {
               <Link to="/audit">
                 <ScrollText className="size-5" aria-hidden="true" />
                 Audit
+              </Link>
+            </Button>
+          ) : null}
+          {canOptions ? (
+            <Button asChild size="lg" variant="outline" className="self-start">
+              <Link to="/options">
+                <SlidersHorizontal className="size-5" aria-hidden="true" />
+                Options
               </Link>
             </Button>
           ) : null}
