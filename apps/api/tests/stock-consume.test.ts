@@ -39,6 +39,7 @@ const config: AppConfig = {
   SESSION_SECRET: "session-secret-at-least-16-chars",
   RATE_LIMIT_MAX: 100,
   RATE_LIMIT_WINDOW: "1 minute",
+  MEDIA_DIR: "./var/test-media",
 };
 
 const sha256 = (value: string): string => createHash("sha256").update(value).digest("hex");

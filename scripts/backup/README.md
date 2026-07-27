@@ -8,6 +8,14 @@ source ↔ copie). C'est le volet « restauration backup réussie » de la démo
 > Ne **jamais** versionner un dump (le dossier `backups/` est gitignoré), en
 > restreindre l'accès, et le stocker chiffré s'il quitte la machine.
 
+> ⚠️ **Périmètre : ces scripts sauvegardent la base, et rien d'autre.** Depuis
+> M10-13, l'instance porte aussi des **médias téléversés** (le logo) qui vivent
+> sur le volume `media` (`MEDIA_DIR`) et **pas** en base — `pg_dump` ne les voit
+> donc pas. Un cycle sauvegarde → restauration qui ignore le volume rend une
+> instance dont le logo répond 404, sans qu'aucune vérification de comptage ne
+> le signale. La procédure d'archivage du volume est dans
+> `docs/RUNBOOKS.md` § Runbook 2.
+
 ## Prérequis
 
 - Outils clients PostgreSQL dans le `PATH` : `pg_dump`, `pg_restore`, `psql`,

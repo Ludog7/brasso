@@ -77,3 +77,6 @@ export * from "./batchCycle/index.js";
 
 // Politique du PIN de bascule sur poste partagé — longueur, trivialité, verrouillage, session (M10-06, ADR-13).
 export * from "./auth/index.js";
+
+// Validation pure du fichier de logo — type lu dans les octets, filtre SVG (M10-13, §9.2 Q8).
+export * from "./media/index.js";

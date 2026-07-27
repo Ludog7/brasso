@@ -28,6 +28,12 @@ WORKDIR /app
 # virtual store) → allègement d'image via output custom du generator à traiter
 # en suivi.
 COPY --from=build --chown=node:node /app ./
+# Répertoire des médias téléversés (logo — M10-13) : créé **dans l'image** et
+# donné à `node` avant de basculer d'utilisateur. Docker initialise un volume
+# nommé neuf avec le contenu et les droits du répertoire qu'il recouvre : sans
+# cette ligne, le volume serait monté en `root:root` et l'API, qui tourne en
+# `node`, ne pourrait pas y écrire — le dépôt échouerait en production seulement.
+RUN mkdir -p /var/lib/brasso/media && chown -R node:node /var/lib/brasso
 USER node
 EXPOSE 3000
 # Le serveur Fastify (config, /health, auth) démarre ici.

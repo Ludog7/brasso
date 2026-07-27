@@ -44,9 +44,10 @@ import { reconciliationRoutes } from "./modules/reconciliation/routes.js";
 import { ReconciliationService } from "./modules/reconciliation/service.js";
 import type { CatalogRepository } from "./modules/referentials/repository.js";
 import { referentialsRoutes } from "./modules/referentials/routes.js";
+import type { MediaStore } from "./modules/settings/media.js";
 import type { SettingsRepository } from "./modules/settings/repository.js";
 import { settingsRoutes } from "./modules/settings/routes.js";
-import type { ServiceEnvResolver } from "./modules/settings/service.js";
+import type { MediaIdFactory, ServiceEnvResolver } from "./modules/settings/service.js";
 import type { StockRepository } from "./modules/stock/repository.js";
 import { stockRoutes } from "./modules/stock/routes.js";
 import type { TransactionRepository } from "./modules/transactions/repository.js";
@@ -106,6 +107,10 @@ export interface BuildAppOptions {
   settingsRepository?: SettingsRepository;
   /** Résolveur d'environnement des services (tests) ; sinon lecture de `process.env`. */
   serviceEnvResolver?: ServiceEnvResolver;
+  /** Stockage des médias injecté (tests) ; sinon sur disque, sous `MEDIA_DIR` (M10-13). */
+  mediaStore?: MediaStore;
+  /** Fabrique d'identifiant de média injectée (tests) ; sinon aléatoire (M10-13). */
+  mediaIdFactory?: MediaIdFactory;
 }
 
 /**
@@ -202,11 +207,16 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   // public de l'écran de connexion (3 champs, hors matrice) : sous le préfixe
   // `/api` et non à la racine, car Caddy ne route vers l'API que `/api/*`,
   // `/auth/*`, `/health` et `/webhooks/*` (#215).
+  // Depuis M10-13, ce module porte aussi le **dépôt** du fichier de logo et son
+  // service public : le média y était impossible à poser, `logoPath` ne pouvant
+  // désigner qu'un fichier déjà déposé à la main sur le volume.
   await app.register(settingsRoutes, {
     prefix: "/api",
     repository: opts.settingsRepository,
     auditRepository,
     envResolver: opts.serviceEnvResolver,
+    mediaStore: opts.mediaStore,
+    mediaIdFactory: opts.mediaIdFactory,
   });
 
   // Rapprochement cotisation→membre (M6-08) : service partagé entre les endpoints
