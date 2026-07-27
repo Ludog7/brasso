@@ -3,6 +3,7 @@ import { lazy, type ReactNode, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { SwitchUserDialog } from "@/features/auth/SwitchUserDialog";
+import { useSyncBrandTokens } from "@/features/theme/useSyncBrandTokens";
 import { useBootstrapSession, useSessionLockWatcher } from "@/hooks/useAuth";
 import { RequireAuth } from "@/routes/RequireAuth";
 import { useSession } from "@/stores/session";
@@ -116,6 +117,9 @@ export function App() {
   // Verrouillage automatique (ADR-13 §4) : le serveur referme une session PIN
   // après 10 min d'inactivité ; on le constate au premier 401 hors `/auth/*`.
   useSessionLockWatcher();
+  // Tient --brand* à jour (ADR-14 §2) — avant toute session, comme l'identité
+  // dont elle dépend (écran de connexion compris).
+  useSyncBrandTokens();
 
   if (bootstrap.isPending) {
     return (

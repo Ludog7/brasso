@@ -11,10 +11,17 @@
  * Ce qu'il porte, dans cet ordre : l'identité de la brasserie (qui ?), le badge
  * de l'utilisateur actif (moi, sous quel compte ?), la bascule (relève de
  * poste), la déconnexion.
+ *
+ * Le filet supérieur (M10-11, ADR-14 §2/§6) porte l'aplat `--brand` — la seule
+ * surface de ce bandeau où la couleur de marque s'affiche, sans texte posé
+ * dessus : aucun contraste à garantir, l'aplat seul suffit à « appliquer la
+ * marque au bandeau ». Absent tant qu'aucune couleur n'est configurée
+ * (`--brand` retombe alors sur `transparent`, cf. index.css).
  */
 
 import { Loader2, LogOut } from "lucide-react";
 
+import { useBrandIdentity } from "@/features/shell/identity";
 import { useLogout } from "@/hooks/useAuth";
 import { useSession } from "@/stores/session";
 import { Button } from "@/ui/button";
@@ -26,21 +33,25 @@ import { UserBadge } from "./UserBadge";
 export function AppHeader() {
   const user = useSession((s) => s.user);
   const logout = useLogout();
+  const identity = useBrandIdentity();
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-4">
-      <BrandIdentity />
-      <div className="flex flex-wrap items-center gap-3">
-        {user ? <UserBadge user={user} /> : null}
-        {user ? <SwitchUserButton /> : null}
-        <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
-          {logout.isPending ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-          ) : (
-            <LogOut className="size-5" aria-hidden="true" />
-          )}
-          Déconnexion
-        </Button>
+    <header className="border-b border-border">
+      {identity.brandColor !== null ? <div className="h-1 bg-brand" aria-hidden="true" /> : null}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <BrandIdentity />
+        <div className="flex flex-wrap items-center gap-3">
+          {user ? <UserBadge user={user} /> : null}
+          {user ? <SwitchUserButton /> : null}
+          <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
+            {logout.isPending ? (
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <LogOut className="size-5" aria-hidden="true" />
+            )}
+            Déconnexion
+          </Button>
+        </div>
       </div>
     </header>
   );

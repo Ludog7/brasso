@@ -84,3 +84,7 @@ export * from "./media/index.js";
 // Matrice RBAC §3.5 (ADR-10/ADR-12) — descendue ici en M10-08 pour que l'API
 // l'**applique** et que l'écran d'options la **restitue** depuis la même source.
 export * from "./rbac/index.js";
+
+// Dérivation OKLCH du thème depuis une couleur de marque — algorithme, seuils
+// et jetons --brand* fixés par ADR-14 §2/§3 (M10-11, #289).
+export * from "./theme/index.js";

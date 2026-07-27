@@ -96,6 +96,23 @@
   /* Couleurs des courbes de suivi (M3-10) — contrastées sur `--card`. */
   --chart-gravity: oklch(0.52 0.16 150);
   --chart-temperature: oklch(0.58 0.17 45);
+
+  /*
+   * Marque (M10-11, ADR-14 §2) — trois jetons, trois rôles, **jamais confondus** :
+   * `--brand` sert d'aplat (fond de bandeau, pastilles), inchangé quelle que soit
+   * la couleur saisie. `--brand-foreground` est le texte posé **sur** cet aplat.
+   * `--brand-accent` est un élément d'interface (filet, icône) posé sur le fond
+   * du thème — jamais du texte courant, son seuil AA n'est que 3:1.
+   *
+   * Valeur ici = repli **avant** dérivation JS (`features/theme/brandTokens.ts`),
+   * qui les recalcule à chaque changement de thème/couleur et les pose en style
+   * inline sur `<html>` — l'inline gagne toujours sur cette règle. `transparent`
+   * assure qu'une instance non configurée, ou un instant avant que le JS
+   * s'exécute, ne montre aucun aplat plutôt qu'une couleur inventée.
+   */
+  --brand: transparent;
+  --brand-foreground: var(--foreground);
+  --brand-accent: transparent;
 }
 
 /* Surcharges du mode sombre, activées par `.dark` sur <html> (cf. M10-11). */
@@ -145,6 +162,9 @@
   --color-success: var(--success);
   --color-chart-gravity: var(--chart-gravity);
   --color-chart-temperature: var(--chart-temperature);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-accent: var(--brand-accent);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);

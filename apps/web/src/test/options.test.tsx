@@ -26,6 +26,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "@/App";
+import { useThemeStore } from "@/features/theme/store";
 import type { SettingsView, User } from "@/lib/api";
 import { useSession } from "@/stores/session";
 
@@ -174,6 +175,9 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   useSession.setState({ user: null });
+  // H2 bascule le thème : le store est un singleton de module, il survivrait
+  // sans ça aux tests suivants du même fichier (H4, I1…).
+  useThemeStore.getState().setMode("light");
 });
 
 describe("volet Options générales (M10-08)", () => {
@@ -613,6 +617,63 @@ describe("volet Options générales (M10-08)", () => {
 
       expect(screen.getByText("Cartes")).toBeInTheDocument();
       expect(screen.queryAllByRole("radio")).toHaveLength(0);
+    });
+  });
+
+  // ───────────────────────────────────────────────────────────────────────
+  // H. Thème et couleur de marque (M10-11, ADR-14).
+  // ───────────────────────────────────────────────────────────────────────
+  describe("H. thème et couleur de marque (M10-11)", () => {
+    it("H1. bascule visible pour un rôle non-admin (réglage de poste, pas du compte — ADR-14 §5)", async () => {
+      currentUser = buildUser(["caisse"]);
+      useSession.setState({ user: currentUser });
+      renderOptions();
+      await appearanceReady();
+
+      expect(screen.getByRole("group", { name: "Thème de cet écran" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /clair/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /sombre/i })).toBeInTheDocument();
+    });
+
+    it("H2. cliquer Sombre l'annonce enfoncé, Clair ne l'est plus", async () => {
+      renderOptions();
+      await appearanceReady();
+      const user = userEvent.setup();
+
+      const clair = screen.getByRole("button", { name: /clair/i });
+      const sombre = screen.getByRole("button", { name: /sombre/i });
+      expect(clair).toHaveAttribute("aria-pressed", "true");
+
+      await user.click(sombre);
+
+      expect(sombre).toHaveAttribute("aria-pressed", "true");
+      expect(clair).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("H3. couleur qui échoue l'AA (#5477B2) → avertissement avec ratio mesuré, aucun mot de conformité", async () => {
+      renderOptions();
+      await appearanceReady();
+      const user = userEvent.setup();
+
+      await user.clear(screen.getByLabelText("Couleur de marque"));
+      await user.type(screen.getByLabelText("Couleur de marque"), "#5477B2");
+
+      const warnings = await screen.findAllByRole("status");
+      const text = warnings.map((w) => w.textContent).join(" ");
+      expect(text).toMatch(/contraste insuffisant/i);
+      expect(text).toMatch(/4[,.]3\d:1/);
+      expect(text).not.toMatch(/\b(conforme|accessible|sûr|sûre|validé|validée)\b/i);
+    });
+
+    it("H4. couleur qui tient l'AA (#2E7D32) → aucun avertissement affiché", async () => {
+      renderOptions();
+      await appearanceReady();
+      const user = userEvent.setup();
+
+      await user.clear(screen.getByLabelText("Couleur de marque"));
+      await user.type(screen.getByLabelText("Couleur de marque"), "#2E7D32");
+
+      expect(screen.queryByText(/contraste insuffisant/i)).not.toBeInTheDocument();
     });
   });
 

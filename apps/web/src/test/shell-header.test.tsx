@@ -7,7 +7,7 @@
 
 import type { PublicSettings } from "@brasso/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -234,6 +234,29 @@ describe("bandeau unifié (M10-09)", () => {
       await dayReady();
 
       expect(await screen.findByText("Brasserie Atelier")).toBeInTheDocument();
+    });
+  });
+
+  describe("B bis. filet de marque sur le bandeau (M10-11, ADR-14 §2/§6)", () => {
+    it("couleur de marque configurée → le bandeau porte un aplat --brand", async () => {
+      publicSettings = { assoName: "Brasserie du Coin", logoPath: null, brandColor: "#2E7D32" };
+      renderApp("/");
+      await homeReady();
+
+      const banner = screen.getByRole("banner");
+      await waitFor(() =>
+        expect(document.documentElement.style.getPropertyValue("--brand")).not.toBe(""),
+      );
+      expect(banner.querySelector(".bg-brand")).not.toBeNull();
+    });
+
+    it("aucune couleur configurée → aucun filet de marque (repli neutre)", async () => {
+      publicSettings = { assoName: "Brasserie du Coin", logoPath: null, brandColor: null };
+      renderApp("/");
+      await homeReady();
+
+      const banner = screen.getByRole("banner");
+      expect(banner.querySelector(".bg-brand")).toBeNull();
     });
   });
 

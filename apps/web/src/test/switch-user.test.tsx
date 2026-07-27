@@ -42,6 +42,7 @@ let lockRetryAfterSeconds: number;
 let renewOutcome: RenewOutcome;
 let loginOutcome: LoginOutcome;
 let alertsShould401: boolean;
+let publicBrandColor: string | null;
 let calls: { method: string; path: string; body: unknown }[];
 
 function json(status: number, body: unknown): Response {
@@ -72,7 +73,7 @@ function installFetch() {
       }
       if (path.endsWith("/api/settings/public") && method === "GET") {
         return Promise.resolve(
-          json(200, { assoName: "Brasserie Test", logoPath: null, brandColor: null }),
+          json(200, { assoName: "Brasserie Test", logoPath: null, brandColor: publicBrandColor }),
         );
       }
       if (path.endsWith("/api/alerts") && method === "GET") {
@@ -208,6 +209,7 @@ beforeEach(() => {
   renewOutcome = "success";
   loginOutcome = "success";
   alertsShould401 = false;
+  publicBrandColor = null;
   installFetch();
 });
 
@@ -316,6 +318,31 @@ describe("bascule d'utilisateur par PIN (M10-09 §D, ADR-13)", () => {
       await screen.findByLabelText(/^Connecté : Basile Relève —/);
       const meAfter = calls.filter((c) => c.path.endsWith("/auth/me")).length;
       expect(meAfter).toBeGreaterThan(meBefore);
+    });
+
+    it("aucun scintillement de thème : classe .dark et --brand inchangés pendant la bascule (M10-11, ADR-14 §5)", async () => {
+      // Le thème (mode + couleur de marque) ne dépend que du poste et de
+      // l'identité publique — ni de `user` ni de la session — donc une
+      // relève de compte ne doit produire aucune repeinte de l'écran.
+      publicBrandColor = "#2E7D32";
+      const user = userEvent.setup();
+      renderApp("/");
+      await homeReady();
+      await waitFor(() =>
+        expect(document.documentElement.style.getPropertyValue("--brand")).not.toBe(""),
+      );
+
+      const classBefore = document.documentElement.className;
+      const brandBefore = document.documentElement.style.getPropertyValue("--brand");
+
+      const dialog = await openSwitchDialog(user);
+      await pickUser(user, dialog, "Basile Relève");
+      await typeDigits(user, dialog, "1234");
+      await user.click(within(dialog).getByRole("button", { name: "Valider" }));
+      await screen.findByLabelText(/^Connecté : Basile Relève —/);
+
+      expect(document.documentElement.className).toBe(classBefore);
+      expect(document.documentElement.style.getPropertyValue("--brand")).toBe(brandBefore);
     });
   });
 
